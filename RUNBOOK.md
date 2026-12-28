@@ -15,24 +15,8 @@ question in Cowork returns the governed answer, cites the definition, and finds 
 Computing's AY2025/26 intake retained only ~66% of students with Unmet Need, vs ~90% without.
 
 ## One-time setup (before the first run)
-1. Run in order: `01_setup.sql`, `02_data.sql`, `03_analytics.sql`, `04_semantic_view.sql`,
-   `05_agent.sql`, `06_native_app.sql` (from this folder, `snow sql -c <conn> -f <file>`).
-2. **Generate the ontology in Snowsight** (AI and ML > Business Ontology > Generate):
-   - Domain: `Merlion University`. Optional subdomains: `Admissions and Enrolment`,
-     `Student Success`, `Financial Aid and Billing`, `Graduate Outcomes`.
-   - Sources: semantic view `DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY` and the file
-     `ontology/merlion_glossary.md`.
-   - The generation run uses warehouse credits and produces drafts. Review and publish them.
-     Check that these exist: Enrolled Student (shared), Citizenship Status (SC/PR/IS), First-Year
-     Retention Rate, First-Year Persistence Rate, Yield Rate, Unmet Need (loans excluded),
-     Tuition Grant (synonym TG), Graduate Employment Rate, plus the relationships at the end of
-     the glossary.
-   - Generation creates the Cortex Sense workspace linked to the Domain.
-3. **Ground the agent**: in Snowsight (AI and ML > Agents > `MERLION_STUDENT_SUCCESS_AGENT` > Edit),
-   add the Business Ontology tool (domain `Merlion University`) and the Cortex Sense workspace
-   from step 2. Save.
-4. Open the app once: Data Products > Apps > `MERLION_INSIGHTS_APP` (pick warehouse
-   `DEMO_SG_HIGHER_ED_WH` if asked).
+Follow the four setup steps in [README.md](README.md): build scripts, generate and publish the
+ontology, connect the agent, check Cowork and the app.
 
 ## Pre-flight (15 min before)
 - [ ] Role ACCOUNTADMIN (or the demo role), warehouse `DEMO_SG_HIGHER_ED_WH` resumed
