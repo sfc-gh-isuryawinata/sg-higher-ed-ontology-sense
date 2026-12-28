@@ -41,10 +41,12 @@ Synonyms: route, entry qualification, "poly" (Polytechnic Diploma), "JC" (A-Leve
 ### Application
 One submission by an Applicant for one intake Academic Year, to one Programme, through one
 Admission Route, recording whether it was offered, accepted and matriculated.
-Represented by `DEMO_SG_HIGHER_ED.ANALYTICS.V_ADMISSIONS_FUNNEL`.
+Represented by `DEMO_SG_HIGHER_ED.RAW.APPLICATIONS` and `DEMO_SG_HIGHER_ED.ANALYTICS.V_ADMISSIONS_FUNNEL`.
 
 ### Offer
-An application the university has offered a place to (`is_offered = TRUE`).
+Application status: an application the university has offered a place to
+(`is_offered = TRUE`). Node kind: dimension (a status, not a measure); the count of
+offers is the semantic view metric `offers`.
 
 ### Yield Rate
 Matriculated applications divided by offered applications, for the same intake cohort.
@@ -102,13 +104,14 @@ Synonyms: hall, hostel. Represented by `DEMO_SG_HIGHER_ED.RAW.STUDENTS.residence
 
 ### Academic Advisor
 Faculty member assigned to guide a student. Each student has one advisor from their
-own faculty.
+own faculty. Represented by `DEMO_SG_HIGHER_ED.RAW.ADVISORS`.
 
 ## Domain: Financial Aid and Billing
 
 ### Tuition Grant
-Government tuition subsidy (illustrative amounts) deducted from the gross annual fee.
-Amount depends on Citizenship Status. Synonyms: TG, MOE Tuition Grant.
+A kind of Aid Award: government tuition subsidy (illustrative amounts) deducted from the
+gross annual fee. Amount depends on Citizenship Status. Synonyms: TG, MOE Tuition Grant.
+Node kind: entity. Represented by the semantic view metric `total_tuition_grant_sgd`.
 
 ### Net Fee
 Gross annual fee minus Tuition Grant, bursaries and scholarships. Loans do not reduce
@@ -139,6 +142,11 @@ Need-based grant for SC and PR students in lower per capita income bands.
 
 ## Domain: Graduate Outcomes
 
+### Graduate
+An Enrolled Student who has been awarded a degree; surveyed for Graduate Outcomes six
+months after graduation. In this dataset, the AY2022/23 intake who graduated in 2026.
+Represented by `DEMO_SG_HIGHER_ED.ANALYTICS.V_GRAD_OUTCOMES`.
+
 ### Graduate Employment Rate
 Share of graduates employed within six months of graduation, as surveyed in a
 Graduate Employment Survey style survey. Synonyms: employment rate, GES employment.
@@ -147,10 +155,40 @@ Graduate Employment Survey style survey. Synonyms: employment rate, GES employme
 Median gross monthly salary in SGD of employed graduates.
 
 ## Relationships
-- Applicant submits Application.
-- Applicant becomes Enrolled Student (on matriculation).
-- Enrolled Student enrols in Course; Course belongs to Programme; Programme belongs to Faculty.
-- Enrolled Student is assigned to Academic Advisor.
-- Enrolled Student receives Aid Award (Tuition Grant, Bursary, Scholarship, Tuition Fee Loan).
-- Unmet Need is a driver of First-Year Retention Rate.
-- Enrolled Student becomes Graduate; Graduate has Graduate Employment Rate outcome.
+Types use the Business Ontology vocabulary (HAS_PART, IS_A, DERIVES, MEASURES, CLASSIFIES,
+SCOPES, RELATED_TO). Unmet Need and retention are associated in the data; that is not a
+causal claim, so the edge is RELATED_TO.
+
+| Source | Type | Target | Note |
+|---|---|---|---|
+| Applicant | RELATED_TO | Application | submits |
+| Applicant | RELATED_TO | Enrolled Student | becomes, on matriculation |
+| Enrolled Student | RELATED_TO | Course | enrols in |
+| Programme | HAS_PART | Course | |
+| Faculty | HAS_PART | Programme | |
+| Enrolled Student | RELATED_TO | Academic Advisor | is assigned to |
+| Enrolled Student | RELATED_TO | Aid Award | receives |
+| Enrolled Student | RELATED_TO | Graduate | becomes, on graduation |
+| Tuition Grant | IS_A | Aid Award | |
+| Bursary | IS_A | Aid Award | |
+| Tuition Grant | DERIVES | Net Fee | |
+| Bursary | DERIVES | Net Fee | |
+| Net Fee | DERIVES | Unmet Need | |
+| Expected Family Contribution | DERIVES | Unmet Need | |
+| Per Capita Income Band | DERIVES | Expected Family Contribution | |
+| Offer | DERIVES | Yield Rate | |
+| GPA | DERIVES | Honours Classification | |
+| Unmet Need | RELATED_TO | First-Year Retention Rate | associated with lower first-year retention |
+| Citizenship Status | CLASSIFIES | Applicant | |
+| Citizenship Status | CLASSIFIES | Enrolled Student | |
+| Citizenship Status | SCOPES | Tuition Grant | sets the amount |
+| Per Capita Income Band | CLASSIFIES | Enrolled Student | |
+| Admission Route | CLASSIFIES | Application | |
+| Honours Classification | CLASSIFIES | Graduate | |
+| Intake Cohort | SCOPES | Yield Rate | |
+| Intake Cohort | SCOPES | First-Year Retention Rate | |
+| Intake Cohort | SCOPES | First-Year Persistence Rate | |
+| First-Year Retention Rate | MEASURES | Enrolled Student | |
+| First-Year Persistence Rate | MEASURES | Enrolled Student | |
+| Graduate Employment Rate | MEASURES | Graduate | |
+| Median Gross Monthly Salary | MEASURES | Graduate | |
