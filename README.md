@@ -25,11 +25,18 @@ and `MERLION_INSIGHTS_APP`.
 
 ### Step 2. Generate the Business Ontology (10 min, Snowsight)
 
-1. Go to **AI & ML > Business Ontology > Generate**.
-2. Domain: `Merlion University`.
-3. Sources: semantic view `DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY` and upload
-   `ontology/merlion_glossary.md`.
-4. Start the run. It uses warehouse credits and also creates the linked Cortex Sense workspace.
+1. Go to **AI & ML > Business Ontology > Generate Ontology** (not "Import from Semantic Views",
+   which skips the glossary). Use an unrestricted chat so it can write drafts directly.
+2. Attach `ontology/merlion_glossary.md` and paste:
+   > Generate a Business Ontology in a new Domain called "Merlion University" from the semantic
+   > view DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY and the attached glossary. Follow the
+   > glossary's domain layout (four subdomains, shared terms on the parent). Keep the Cortex Sense
+   > workspace in DEMO_SG_HIGHER_ED.SENSE.
+3. On the summary card, check it shows a **new** Domain (not an existing one from another demo),
+   then reply `generate`. The run uses warehouse credits and creates the linked Cortex Sense
+   workspace.
+4. If the chat asks follow-up questions, the glossary already answers them (definitions for every
+   term, Enrolled Student's link to `enrolled_students`, subdomain placement).
 5. When it finishes, review the drafts and **publish** them. Check that these are present:
    Enrolled Student, Citizenship Status (SC/PR/IS), First-Year Retention Rate,
    First-Year Persistence Rate, Yield Rate, Unmet Need, Tuition Grant.

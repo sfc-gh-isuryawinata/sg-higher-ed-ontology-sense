@@ -3,6 +3,29 @@
 Approved definitions for the Merlion University demo. Merlion University is a fictional
 Singapore university; all figures are synthetic and fee amounts are illustrative.
 
+## Domain layout
+
+Parent domain **Merlion University** with four subdomains: Admissions and Enrolment,
+Student Success, Financial Aid and Billing, Graduate Outcomes. Shared terms (Enrolled
+Student, Citizenship Status, Faculty, Programme, Academic Year) sit on the parent domain;
+every other term sits in the subdomain of its section below.
+
+## Domain: Merlion University (shared)
+
+### Faculty
+An academic division that groups degree programmes. Six faculties: Engineering, Computing,
+Business, Arts and Social Sciences, Science, Design and Environment.
+Represented by `DEMO_SG_HIGHER_ED.RAW.FACULTIES`.
+
+### Programme
+The undergraduate degree programme a student matriculates into (e.g. Computer Science,
+B.Comp). Each Programme belongs to exactly one Faculty. Synonyms: program, major.
+Represented by `DEMO_SG_HIGHER_ED.RAW.PROGRAMMES`.
+
+### Academic Year
+The August-to-July teaching year, written AYyyyy/yy (e.g. AY2025/26). Semester 1 starts in
+August, Semester 2 in January. Synonym: AY. Represented by `DEMO_SG_HIGHER_ED.RAW.SEMESTERS`.
+
 ## Domain: Admissions and Enrolment
 
 ### Applicant
@@ -14,6 +37,11 @@ Represented by `DEMO_SG_HIGHER_ED.ANALYTICS.V_ADMISSIONS_FUNNEL` (one row per ap
 The qualification an applicant applies with. Allowed values: A-Level, Polytechnic
 Diploma, International Baccalaureate, International Qualification.
 Synonyms: route, entry qualification, "poly" (Polytechnic Diploma), "JC" (A-Level).
+
+### Application
+One submission by an Applicant for one intake Academic Year, to one Programme, through one
+Admission Route, recording whether it was offered, accepted and matriculated.
+Represented by `DEMO_SG_HIGHER_ED.ANALYTICS.V_ADMISSIONS_FUNNEL`.
 
 ### Offer
 An application the university has offered a place to (`is_offered = TRUE`).
@@ -28,6 +56,9 @@ A matriculated student with at least one course enrolment in the semester being
 reported. Used by both Admissions and Enrolment (matriculation counts) and Student
 Success (cohort denominators). An accepted offer alone is not an Enrolled Student.
 Represented by `DEMO_SG_HIGHER_ED.RAW.STUDENTS` and `DEMO_SG_HIGHER_ED.RAW.ENROLLMENTS`.
+The semantic view metric `enrolled_students` represents this term: it counts an intake
+cohort's Enrolled Students as of Semester 1 of the intake academic year (every matriculated
+student has a Semester 1 enrolment). It is not a headcount for later semesters.
 
 ### Citizenship Status
 Governed classification for every applicant and student: SC (Singapore Citizen),
@@ -61,6 +92,14 @@ Degree class awarded at graduation from cumulative GPA: Honours (Highest Distinc
 4.50 and above; Honours (Distinction) 4.00 to 4.49; Honours (Merit) 3.50 to 3.99;
 Honours 3.00 to 3.49; Pass below 3.00.
 
+### Course
+A module of 4 Academic Units offered by one Programme; Enrolled Students enrol in courses
+each semester. Synonym: module. Represented by `DEMO_SG_HIGHER_ED.RAW.COURSES`.
+
+### Residence
+Where a student lives during term: a named residential hall or Off-campus.
+Synonyms: hall, hostel. Represented by `DEMO_SG_HIGHER_ED.RAW.STUDENTS.residence`.
+
 ### Academic Advisor
 Faculty member assigned to guide a student. Each student has one advisor from their
 own faculty.
@@ -84,6 +123,17 @@ Tuition Fee Loans are excluded: a loan defers cost but does not meet need.
 Synonyms: aid gap, financial gap. Represented by
 `DEMO_SG_HIGHER_ED.ANALYTICS.V_STUDENT_AID_BY_YEAR.unmet_need_sgd`.
 
+### Aid Award
+A grant, scholarship or loan given to a student for one Academic Year. Types: Tuition Grant,
+Bursary, Scholarship, Tuition Fee Loan. Category: Grant, or Loan for Tuition Fee Loan.
+Represented by `DEMO_SG_HIGHER_ED.RAW.AID_AWARDS`.
+
+### Per Capita Income Band
+Gross monthly household income divided by the number of household members, grouped into
+four bands: Below $1,500; $1,500 - $2,999; $3,000 - $4,999; $5,000 and above. Decides
+bursary eligibility and Expected Family Contribution. Synonym: PCI.
+Represented by `DEMO_SG_HIGHER_ED.RAW.STUDENTS.per_capita_income_band`.
+
 ### Bursary
 Need-based grant for SC and PR students in lower per capita income bands.
 
@@ -97,6 +147,7 @@ Graduate Employment Survey style survey. Synonyms: employment rate, GES employme
 Median gross monthly salary in SGD of employed graduates.
 
 ## Relationships
+- Applicant submits Application.
 - Applicant becomes Enrolled Student (on matriculation).
 - Enrolled Student enrols in Course; Course belongs to Programme; Programme belongs to Faculty.
 - Enrolled Student is assigned to Academic Advisor.
