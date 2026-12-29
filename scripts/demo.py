@@ -11,15 +11,13 @@ Every step is idempotent, so `deploy` is safe to re-run after a failure or a cha
   3 semantic view                       CREATE OR REPLACE
   4 Business Ontology                   scripts/ontology.py writes only what's missing, then reads it back
   5 agents                              CREATE OR REPLACE, then attached to CoWork if not already
-  6 Native App dashboard                package created once, app upgraded in place
-  7 AI/BI dashboard                     uploaded to your Snowsight My Workspace (overwritten)
-  8 Cortex Sense workspace + agent      only with --with-sense; build queued only when the scope changes
+  6 AI/BI dashboard                     uploaded to your Snowsight My Workspace (overwritten)
+  7 Cortex Sense workspace + agent      only with --with-sense; build queued only when the scope changes
 
 `teardown` removes everything in reverse order and only touches objects this repo creates.
 Standard library only (plus PyYAML for --with-sense); SQL runs through `snow sql -c <connection>`.
 """
 import argparse
-import os
 import pathlib
 import sys
 
@@ -114,7 +112,6 @@ def data_loaded(db):
 
 
 def deploy(connection, with_sense=False, reload_data=False):
-    os.chdir(ROOT)  # 06_native_app.sql uploads app/ with relative PUT paths
     db = Runner(connection)
     print("==> 1 Database, schemas, warehouse")
     db.file(SQL / "01_setup.sql")
@@ -134,14 +131,12 @@ def deploy(connection, with_sense=False, reload_data=False):
     print("==> 5 Agents (baseline and ontology-grounded), attached to CoWork")
     db.file(SQL / "05_agents.sql")
     attach_agents(db, AGENTS)
-    print("==> 6 Native App dashboard")
-    db.file(SQL / "06_native_app.sql")
-    print("==> 7 AI/BI dashboard")
+    print("==> 6 AI/BI dashboard")
     upload_dashboard(db)
     if with_sense:
-        print("==> 8 Cortex Sense workspace MERLION_UNIVERSITY + Sense agent")
+        print("==> 7 Cortex Sense workspace MERLION_UNIVERSITY + Sense agent")
         sense.apply(connection)
-        db.file(SQL / "07_sense_agent.sql")
+        db.file(SQL / "06_sense_agent.sql")
         attach_agents(db, [SENSE_AGENT])
     print("\nDone. Check it with: bash deploy.sh", connection, "--status")
 
@@ -159,7 +154,7 @@ def teardown(connection):
     # Before the data, so no ontology link is left pointing at a dropped object.
     print("==> Business Ontology (Merlion University domains only)")
     ontology.destroy(ontology.Ontology(connection))
-    print("==> Native App, database, warehouse")
+    print("==> Database and warehouse")
     db.file(SQL / "99_teardown.sql")
     print("Done.")
 

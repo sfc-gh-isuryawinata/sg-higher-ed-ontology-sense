@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-command, idempotent deploy of the Merlion University demo. Safe to re-run.
 #
-#   bash deploy.sh <connection>                 # data, semantic view, ontology, agents, Native App
+#   bash deploy.sh <connection>                 # data, semantic view, ontology, agents, AI/BI dashboard
 #   bash deploy.sh <connection> --with-sense    # also the Cortex Sense workspace (paid build) + Sense agent
 #   bash deploy.sh <connection> --reload-data   # rebuild the synthetic data even if it is loaded
 #   bash deploy.sh <connection> --status        # what is deployed

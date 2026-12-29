@@ -1,9 +1,0 @@
-manifest_version: 1
-version:
-  name: V1
-  label: "Merlion University Insights v1"
-  comment: "Student Success dashboard (fictional data)"
-artifacts:
-  setup_script: setup_script.sql
-  default_streamlit: core.dashboard
-  readme: README.md

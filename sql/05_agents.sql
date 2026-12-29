@@ -1,7 +1,7 @@
 -- Agents for the Cowork beat. Same model and question, different grounding:
 --   MERLION_BASELINE_AGENT         Cortex Analyst on SV_MERLION_UNIVERSITY only ("before")
 --   MERLION_STUDENT_SUCCESS_AGENT  the same, plus Business Ontology search for governed definitions ("after")
--- The Cortex Sense agent is in 07_sense_agent.sql (needs the Sense workspace).
+-- The Cortex Sense agent is in 06_sense_agent.sql (needs the Sense workspace).
 -- CREATE OR REPLACE keeps each agent in sync with this file, so re-running is safe.
 USE WAREHOUSE DEMO_SG_HIGHER_ED_WH;
 
@@ -64,6 +64,7 @@ CREATE OR REPLACE AGENT DEMO_SG_HIGHER_ED.ANALYTICS.MERLION_STUDENT_SUCCESS_AGEN
       academic year. If no governed definition is found, say so instead of inventing one.
     sample_questions:
       - question: "For the AY2025/26 intake, how did unmet need relate to first-year retention in Computing, and how is Retention Rate defined?"
+      - question: "What would it cost in SGD to close the first-year Unmet Need gap for the AY2025/26 Computing intake, and how many of those students did we lose after first year?"
       - question: "Which admission route has the lowest yield into Engineering?"
       - question: "What counts as an Enrolled Student, and how many were in the AY2025/26 intake by citizenship status?"
   tools:
