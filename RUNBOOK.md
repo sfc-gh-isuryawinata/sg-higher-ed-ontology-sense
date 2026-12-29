@@ -10,38 +10,39 @@ illustrative and are not MOE or institutional figures. Say this in the first min
 Every faculty, the Registrar and the Financial Aid office each have their own "retention rate",
 "enrolled student" and "financial need". When leadership asks a question, the AI (or the analyst)
 guesses which one to use. Business Ontology records one agreed meaning for each term across
-three domains. Cortex Sense makes every agent and query use it. **Aha:** a plain-English
-question in Cowork returns the governed answer, cites the definition, and finds the real driver:
-Computing's AY2025/26 intake retained only ~66% of students with Unmet Need, vs ~90% without.
+three domains. Cortex Sense makes every agent and query use it. **Aha:** the same plain-English
+question in Cowork, asked of two agents: the semantic-view-only agent gets the numbers but makes up
+the definitions; the ontology-grounded agent quotes the governed ones. The real driver: Computing's
+AY2025/26 intake retained only ~60% of students with Unmet Need, vs ~88% without.
 
 ## One-time setup (before the first run)
-Follow the four setup steps in [README.md](README.md): build scripts, generate and publish the
-ontology, connect the agent, check Cowork and the app.
+`bash deploy.sh <connection>` (add `--with-sense` for beat 4). See [README.md](README.md).
 
 ## Pre-flight (15 min before)
+- [ ] `bash deploy.sh <connection> --status` shows 29 nodes, 31 edges, 43 links, 0 drafts
 - [ ] Role ACCOUNTADMIN (or the demo role), warehouse `DEMO_SG_HIGHER_ED_WH` resumed
 - [ ] Snowsight tabs open: Business Ontology (Merlion University domain), the Cortex Sense workspace,
-      a Workspace with the beat 2 query, Cowork with the Merlion agent selected, the Native App
+      a Workspace with the beat 2 query, Cowork with both Merlion agents, the Native App
 - [ ] Ask each Cowork question once to warm caches; note the answers below still hold
 
 ## Beats
 | # | Time | Show | Type / click | Expected result | Fallback |
 |---|---|---|---|---|---|
 | 1 | 0:00-1:00 | Framing slide or Snowsight home | "Three offices, three meanings of retention. Fictional uni, synthetic data, Singapore region." | Audience recognises the problem (MOE-style reporting, faculty dashboards that disagree) | Talk track only |
-| 2 | 1:00-2:00 | Snowsight Workspace: the data | `SELECT faculty_name, has_first_year_unmet_need, first_year_retention_rate FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.faculty_name, first_year.has_first_year_unmet_need METRICS first_year.first_year_retention_rate WHERE first_year.intake_cohort = 'AY2025/26');` | 12 rows; Computing with Unmet Need ~0.66 | Show `design.md` planted-insight table |
+| 2 | 1:00-2:00 | Snowsight Workspace: the data | `SELECT faculty_name, has_first_year_unmet_need, first_year_retention_rate FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.faculty_name, first_year.has_first_year_unmet_need METRICS first_year.first_year_retention_rate WHERE first_year.intake_cohort = 'AY2025/26');` | 12 rows; Computing with Unmet Need ~0.60 | Show `design.md` planted-insight table |
 | 3 | 2:00-4:00 | Business Ontology: Merlion University domain | Open the graph. Click **Enrolled Student**, show it used by Admissions and Student Success. Click **Citizenship Status** (SC/PR/IS). Click **Unmet Need**: "loans excluded". Click **First-Year Retention Rate** vs **Persistence Rate** | Definitions, synonyms (TG, poly, AU), representations to tables, relationships | Open `ontology/merlion_glossary.md` |
-| 4 | 4:00-5:00 | Cortex Sense workspace | Show sources (semantic view + glossary), the link to the Domain, and the steward approval step | "One governed context every agent and CoCo reads before it writes SQL" | Describe; skip to beat 5 |
-| 5 | 5:00-7:00 | Cowork, agent "Merlion University Insights" | Ask: *For the AY2025/26 intake, how did unmet need relate to first-year retention in Computing, and how is Retention Rate defined?* | ~90% without Unmet Need vs ~66% with; one-line governed definition of Retention Rate and Unmet Need | Follow-up: *Which admission route has the lowest yield into Engineering?* -> Polytechnic Diploma ~36% vs ~57-62% for other routes |
+| 4 | 4:00-5:00 | Cortex Sense workspace `MERLION_UNIVERSITY` | Show its sources (tables, semantic view, query history), the link to the Merlion University domain, and the steward approval step | "One governed context every agent and CoCo reads before it writes SQL" | Not deployed with `--with-sense`: describe it; skip to beat 5 |
+| 5 | 5:00-7:00 | Cowork: "Merlion: Semantic View only", then "Merlion University Insights" | Ask both: *For the AY2025/26 intake, how did unmet need relate to first-year retention in Computing, and how are Retention Rate, Unmet Need and Enrolled Student defined?* | Same numbers (~60% with Unmet Need vs ~88% without). The baseline paraphrases the definitions (typically drops Expected Family Contribution from Unmet Need); the grounded agent quotes the domain-qualified governed definitions | Follow-up: *Which admission route has the lowest yield into Engineering?* -> Polytechnic Diploma ~36% vs ~58-65% for other routes |
 | 6 | 7:00-8:30 | Native App: Merlion University Insights | Student Success tab, cohort AY2025/26: retention by faculty (Computing gap). Admissions and Aid tab: poly yield into Engineering, Unmet Need by income band | Same numbers as Cowork; same definitions in captions | Run beat 2 query and show the chart in Workspace |
 | 7 | 8:30-9:00 | Close | "Define once in the ontology, govern with Cortex Sense, reuse in Cowork, apps and CoCo." | | |
 
-## Expected answers (validated)
+## Expected answers (identical on every deploy)
 | Question | Answer |
 |---|---|
-| Retention, Computing AY2025/26, with vs without Unmet Need | 65.7% (105 students) vs 89.8% (205) |
-| Retention, all other faculties/cohorts, with vs without Unmet Need | 82.7% vs 94.7% |
-| Yield, Polytechnic Diploma into Engineering | 36.2% (vs 58.7% for poly into other faculties) |
-| Students / applications | 7,685 matriculated / 24,000 applications |
+| Retention, Computing AY2025/26, with vs without Unmet Need | 59.8% (102 students) vs 87.6% (234) |
+| Retention, all other faculties/cohorts, with vs without Unmet Need | 79.2% vs 94.3% |
+| Yield, Polytechnic Diploma into Engineering | 35.8% (vs 60.9% for poly into other faculties) |
+| Students / applications | 7,829 matriculated / 24,000 applications |
 
 ## Q&A Prep
 - *Is this our data / MOE data?* No. Fictional university, synthetic data, illustrative fees.
@@ -55,5 +56,5 @@ ontology, connect the agent, check Cowork and the app.
   customer's account and region before promising timelines.
 
 ## Teardown
-Run `99_teardown.sql` after the engagement. Delete the Business Ontology domain and Cortex Sense
-workspace in Snowsight as well.
+`bash deploy.sh <connection> --teardown` removes the Sense workspace, the Merlion University ontology
+domains, the Native App, the database and the warehouse.

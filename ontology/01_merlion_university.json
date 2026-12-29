@@ -1,0 +1,222 @@
+{
+  "domain": "Merlion University",
+  "description": "Merlion University (fictional Singapore university, synthetic data). Shared terms used across all subdomains.",
+  "nodes": [
+    {
+      "name": "Academic Year",
+      "itemKind": "DIMENSION",
+      "description": "The August-to-July teaching year, written AYyyyy/yy (for example AY2025/26). Semester 1 starts in August and Semester 2 in January.",
+      "synonyms": [
+        "AY"
+      ]
+    },
+    {
+      "name": "Citizenship Status",
+      "itemKind": "DIMENSION",
+      "description": "Governed classification for every applicant and student: SC (Singapore Citizen), PR (Permanent Resident), IS (International Student). Determines the fee tier and the Tuition Grant amount. Reports must always break down by this classification using these three codes; \"local\" means…",
+      "synonyms": [
+        "residency",
+        "SC/PR/IS",
+        "nationality status"
+      ]
+    },
+    {
+      "name": "Enrolled Student",
+      "itemKind": "ENTITY",
+      "description": "A matriculated student with at least one course enrolment in the semester being reported. Used by both Admissions and Enrolment (matriculation counts) and Student Success (cohort denominators). An accepted offer alone is not an Enrolled Student. Note on the ENROLLED_STUDENTS metr…",
+      "synonyms": [
+        "number of students"
+      ]
+    },
+    {
+      "name": "Faculty",
+      "itemKind": "ENTITY",
+      "description": "An academic division that groups degree programmes. Merlion has six: Engineering, Computing, Business, Arts and Social Sciences, Science, and Design and Environment.",
+      "synonyms": [
+        "school",
+        "college"
+      ]
+    },
+    {
+      "name": "Programme",
+      "itemKind": "ENTITY",
+      "description": "The undergraduate degree programme a student matriculates into, such as Computer Science (B.Comp). Each programme belongs to exactly one Faculty.",
+      "synonyms": [
+        "program",
+        "major",
+        "degree"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Citizenship Status",
+      "target": "Merlion University.Admissions and Enrolment.Applicant",
+      "type": "CLASSIFIES"
+    },
+    {
+      "source": "Citizenship Status",
+      "target": "Enrolled Student",
+      "type": "CLASSIFIES"
+    },
+    {
+      "source": "Citizenship Status",
+      "target": "Merlion University.Financial Aid and Billing.Tuition Grant",
+      "type": "SCOPES"
+    },
+    {
+      "source": "Enrolled Student",
+      "target": "Merlion University.Student Success.Academic Advisor",
+      "type": "RELATED_TO"
+    },
+    {
+      "source": "Enrolled Student",
+      "target": "Merlion University.Financial Aid and Billing.Aid Award",
+      "type": "RELATED_TO"
+    },
+    {
+      "source": "Enrolled Student",
+      "target": "Merlion University.Student Success.Course",
+      "type": "RELATED_TO"
+    },
+    {
+      "source": "Enrolled Student",
+      "target": "Merlion University.Graduate Outcomes.Graduate",
+      "type": "RELATED_TO"
+    },
+    {
+      "source": "Faculty",
+      "target": "Programme",
+      "type": "HAS_PART"
+    },
+    {
+      "source": "Programme",
+      "target": "Merlion University.Student Success.Course",
+      "type": "HAS_PART"
+    }
+  ],
+  "representations": [
+    {
+      "node": "Academic Year",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "AID",
+        "subObjectName": "ACADEMIC_YEAR"
+      }
+    },
+    {
+      "node": "Academic Year",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "TABLE",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.SEMESTERS",
+        "objectName": "SEMESTERS"
+      }
+    },
+    {
+      "node": "Citizenship Status",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FUNNEL",
+        "subObjectName": "FUNNEL_CITIZENSHIP_STATUS"
+      }
+    },
+    {
+      "node": "Citizenship Status",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "CITIZENSHIP_STATUS"
+      }
+    },
+    {
+      "node": "Enrolled Student",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "ENROLLED_STUDENTS"
+      }
+    },
+    {
+      "node": "Enrolled Student",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "TABLE",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.ENROLLMENTS",
+        "objectName": "ENROLLMENTS"
+      }
+    },
+    {
+      "node": "Enrolled Student",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "TABLE",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.STUDENTS",
+        "objectName": "STUDENTS"
+      }
+    },
+    {
+      "node": "Faculty",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FUNNEL",
+        "subObjectName": "FUNNEL_FACULTY_NAME"
+      }
+    },
+    {
+      "node": "Faculty",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "FACULTY_NAME"
+      }
+    },
+    {
+      "node": "Faculty",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "TABLE",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.FACULTIES",
+        "objectName": "FACULTIES"
+      }
+    },
+    {
+      "node": "Programme",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "PROGRAMME_NAME"
+      }
+    },
+    {
+      "node": "Programme",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "TABLE",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.PROGRAMMES",
+        "objectName": "PROGRAMMES"
+      }
+    }
+  ]
+}

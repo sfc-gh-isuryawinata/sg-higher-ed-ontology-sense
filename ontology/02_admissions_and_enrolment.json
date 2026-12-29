@@ -1,0 +1,152 @@
+{
+  "domain": "Merlion University.Admissions and Enrolment",
+  "description": "Applicants, applications, offers and matriculation.",
+  "nodes": [
+    {
+      "name": "Admission Route",
+      "itemKind": "DIMENSION",
+      "description": "The qualification an applicant applies with. Allowed values: A-Level, Polytechnic Diploma, International Baccalaureate, International Qualification. \"poly\" means Polytechnic Diploma; \"JC\" means A-Level.",
+      "synonyms": [
+        "route",
+        "entry qualification",
+        "qualification",
+        "poly",
+        "JC",
+        "IB"
+      ]
+    },
+    {
+      "name": "Applicant",
+      "itemKind": "ENTITY",
+      "description": "A person who has submitted an application for undergraduate admission for an intake academic year. One applicant may hold one application per intake in this dataset."
+    },
+    {
+      "name": "Application",
+      "itemKind": "ENTITY",
+      "description": "One submission by an Applicant for one intake Academic Year, to one Programme, through one Admission Route. It records whether the applicant was offered, accepted and matriculated."
+    },
+    {
+      "name": "Offer",
+      "itemKind": "DIMENSION",
+      "description": "An application the university has offered a place to (is_offered = TRUE)."
+    },
+    {
+      "name": "Yield Rate",
+      "itemKind": "METRIC",
+      "description": "Matriculated applications divided by offered applications, for the same intake cohort. Acceptances that do not matriculate do not count toward yield. Glossary formula: COUNT(is_matriculated) / COUNT(is_offered), counting applications where each flag is TRUE.",
+      "synonyms": [
+        "yield",
+        "offer-to-matriculation rate",
+        "conversion"
+      ],
+      "formula": "SUM(IFF(funnel.is_matriculated, 1, 0)) / NULLIF(SUM(IFF(funnel.is_offered, 1, 0)), 0)",
+      "formulaSource": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY"
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Admission Route",
+      "target": "Application",
+      "type": "CLASSIFIES"
+    },
+    {
+      "source": "Applicant",
+      "target": "Application",
+      "type": "RELATED_TO"
+    },
+    {
+      "source": "Applicant",
+      "target": "Merlion University.Enrolled Student",
+      "type": "RELATED_TO"
+    },
+    {
+      "source": "Offer",
+      "target": "Yield Rate",
+      "type": "DERIVES"
+    }
+  ],
+  "representations": [
+    {
+      "node": "Admission Route",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "ADMISSION_ROUTE"
+      }
+    },
+    {
+      "node": "Admission Route",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FUNNEL",
+        "subObjectName": "FUNNEL_ADMISSION_ROUTE"
+      }
+    },
+    {
+      "node": "Applicant",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.V_ADMISSIONS_FUNNEL",
+        "objectName": "V_ADMISSIONS_FUNNEL"
+      }
+    },
+    {
+      "node": "Application",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "FUNNEL",
+        "subObjectName": "APPLICATIONS"
+      }
+    },
+    {
+      "node": "Application",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.V_ADMISSIONS_FUNNEL",
+        "objectName": "V_ADMISSIONS_FUNNEL"
+      }
+    },
+    {
+      "node": "Application",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "TABLE",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.APPLICATIONS",
+        "objectName": "APPLICATIONS"
+      }
+    },
+    {
+      "node": "Offer",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "FUNNEL",
+        "subObjectName": "OFFERS"
+      }
+    },
+    {
+      "node": "Yield Rate",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "FUNNEL",
+        "subObjectName": "YIELD_RATE"
+      }
+    }
+  ]
+}

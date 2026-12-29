@@ -1,0 +1,78 @@
+{
+  "domain": "Merlion University.Graduate Outcomes",
+  "description": "Graduates and their employment and salary outcomes.",
+  "nodes": [
+    {
+      "name": "Graduate",
+      "itemKind": "ENTITY",
+      "description": "An Enrolled Student who has been awarded a degree; surveyed for Graduate Outcomes six months after graduation. In this dataset, the AY2022/23 intake who graduated in 2026."
+    },
+    {
+      "name": "Graduate Employment Rate",
+      "itemKind": "METRIC",
+      "description": "Share of graduates employed within six months of graduation, as surveyed in a Graduate Employment Survey style survey.",
+      "synonyms": [
+        "employment rate",
+        "GES employment"
+      ],
+      "formula": "AVG(IFF(grads.is_employed_within_6_months, 1, 0))",
+      "formulaSource": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY"
+    },
+    {
+      "name": "Median Gross Monthly Salary",
+      "itemKind": "METRIC",
+      "description": "Median gross monthly salary in SGD of employed graduates.",
+      "synonyms": [
+        "starting salary",
+        "median salary"
+      ],
+      "formula": "MEDIAN(grads.gross_monthly_salary_sgd)",
+      "formulaSource": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY"
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Graduate Employment Rate",
+      "target": "Graduate",
+      "type": "MEASURES"
+    },
+    {
+      "source": "Median Gross Monthly Salary",
+      "target": "Graduate",
+      "type": "MEASURES"
+    }
+  ],
+  "representations": [
+    {
+      "node": "Graduate",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.V_GRAD_OUTCOMES",
+        "objectName": "V_GRAD_OUTCOMES"
+      }
+    },
+    {
+      "node": "Graduate Employment Rate",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "GRADS",
+        "subObjectName": "EMPLOYMENT_RATE"
+      }
+    },
+    {
+      "node": "Median Gross Monthly Salary",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "GRADS",
+        "subObjectName": "MEDIAN_GROSS_MONTHLY_SALARY_SGD"
+      }
+    }
+  ]
+}

@@ -1,4 +1,7 @@
 -- Merlion University synthetic data. All values are invented; fees and grants are illustrative.
+-- Reproducible: every random draw is seeded by HASH(<row key>, <constant>), so each run produces
+-- identical rows and the numbers in RUNBOOK.md hold on every deploy. Constant RANDOM seeds are not
+-- used: they are not guaranteed to repeat row for row once rows pass through joins or parallel scans.
 USE WAREHOUSE DEMO_SG_HIGHER_ED_WH;
 USE SCHEMA DEMO_SG_HIGHER_ED.RAW;
 
@@ -28,15 +31,15 @@ FROM TABLE(GENERATOR(ROWCOUNT => 9));
 -- ---------- Admissions and Enrolment ----------
 CREATE OR REPLACE TABLE APPLICATIONS AS
 WITH base AS (
-  SELECT SEQ4() + 1 AS application_id,
-         2022 + UNIFORM(0, 3, RANDOM(101)) AS intake_year,
-         UNIFORM(1, 18, RANDOM(102)) AS programme_id,
-         UNIFORM(1, 100, RANDOM(103)) AS r_route,
-         UNIFORM(1, 100, RANDOM(104)) AS r_cit,
-         UNIFORM(1, 100, RANDOM(105)) AS r_offer,
-         UNIFORM(1, 100, RANDOM(106)) AS r_accept,
-         UNIFORM(1, 100, RANDOM(107)) AS r_matric,
-         UNIFORM(0, 120, RANDOM(108)) AS d_offset
+  SELECT ROW_NUMBER() OVER (ORDER BY SEQ4()) AS application_id,
+         2022 + UNIFORM(0, 3, HASH(application_id, 101)) AS intake_year,
+         UNIFORM(1, 18, HASH(application_id, 102)) AS programme_id,
+         UNIFORM(1, 100, HASH(application_id, 103)) AS r_route,
+         UNIFORM(1, 100, HASH(application_id, 104)) AS r_cit,
+         UNIFORM(1, 100, HASH(application_id, 105)) AS r_offer,
+         UNIFORM(1, 100, HASH(application_id, 106)) AS r_accept,
+         UNIFORM(1, 100, HASH(application_id, 107)) AS r_matric,
+         UNIFORM(0, 120, HASH(application_id, 108)) AS d_offset
   FROM TABLE(GENERATOR(ROWCOUNT => 24000))
 ), routed AS (
   SELECT *, CASE WHEN r_route <= 50 THEN 'A-Level'
@@ -56,10 +59,10 @@ FROM routed;
 
 -- ---------- Student Success ----------
 CREATE OR REPLACE TABLE ADVISORS AS
-SELECT SEQ4() + 1 AS advisor_id,
-       MOD(SEQ4(), 6) + 1 AS faculty_id,
-       'Dr ' || ARRAY_CONSTRUCT('Tan','Lim','Lee','Ng','Ong','Wong','Goh','Chua','Rahman','Kumar','Nair','Fernandez')[UNIFORM(0, 11, RANDOM(301))]::STRING
-             || ' ' || CHR(65 + UNIFORM(0, 25, RANDOM(302))) || '.' AS advisor_name
+SELECT ROW_NUMBER() OVER (ORDER BY SEQ4()) AS advisor_id,
+       MOD(advisor_id - 1, 6) + 1 AS faculty_id,
+       'Dr ' || ARRAY_CONSTRUCT('Tan','Lim','Lee','Ng','Ong','Wong','Goh','Chua','Rahman','Kumar','Nair','Fernandez')[UNIFORM(0, 11, HASH(advisor_id, 301))]::STRING
+             || ' ' || CHR(65 + UNIFORM(0, 25, HASH(advisor_id, 302))) || '.' AS advisor_name
 FROM TABLE(GENERATOR(ROWCOUNT => 80));
 
 CREATE OR REPLACE TABLE COURSES AS
@@ -77,27 +80,27 @@ SELECT ROW_NUMBER() OVER (ORDER BY a.application_id) AS student_id,
        a.application_id,
        'A' || RIGHT(TO_VARCHAR(a.intake_year), 2) || LPAD(ROW_NUMBER() OVER (ORDER BY a.application_id), 5, '0') || 'X' AS matric_no,
        ARRAY_CONSTRUCT('Wei Ling','Jun Jie','Hui Min','Zhi Hao','Xin Yi','Kai Wen','Nurul','Muhammad Hafiz','Siti Aisyah','Aisyah','Arjun','Priya',
-                       'Kavya','Rahul','Daniel','Sarah','Rachel','Ethan','Chloe','Ryan','Farhan','Divya','Jia Hui','Wen Xuan')[UNIFORM(0, 23, RANDOM(201))]::STRING
+                       'Kavya','Rahul','Daniel','Sarah','Rachel','Ethan','Chloe','Ryan','Farhan','Divya','Jia Hui','Wen Xuan')[UNIFORM(0, 23, HASH(a.application_id, 201))]::STRING
          || ' ' || ARRAY_CONSTRUCT('Tan','Lim','Lee','Ng','Ong','Wong','Goh','Chua','Chan','Koh','Teo','Ang','Yeo','Tay','Ho','Abdullah',
-                       'Rahman','Ismail','Kumar','Nair','Pillai','Singh','De Souza','Fernandez')[UNIFORM(0, 23, RANDOM(202))]::STRING AS student_name,
+                       'Rahman','Ismail','Kumar','Nair','Pillai','Singh','De Souza','Fernandez')[UNIFORM(0, 23, HASH(a.application_id, 202))]::STRING AS student_name,
        a.intake_year,
        'AY' || a.intake_year || '/' || RIGHT(TO_VARCHAR(a.intake_year + 1), 2) AS intake_cohort,
        a.programme_id,
        p.faculty_id,
        a.admission_route,
        a.citizenship_status,
-       CASE WHEN UNIFORM(1, 100, RANDOM(203)) <= 20 THEN 'Below $1,500'
-            WHEN UNIFORM(1, 100, RANDOM(204)) <= 38 THEN '$1,500 - $2,999'
-            WHEN UNIFORM(1, 100, RANDOM(205)) <= 60 THEN '$3,000 - $4,999'
+       CASE WHEN UNIFORM(1, 100, HASH(a.application_id, 203)) <= 20 THEN 'Below $1,500'
+            WHEN UNIFORM(1, 100, HASH(a.application_id, 204)) <= 38 THEN '$1,500 - $2,999'
+            WHEN UNIFORM(1, 100, HASH(a.application_id, 205)) <= 60 THEN '$3,000 - $4,999'
             ELSE '$5,000 and above' END AS per_capita_income_band,
        IFF(a.citizenship_status = 'IS', 'Overseas',
            ARRAY_CONSTRUCT('Tampines','Jurong West','Woodlands','Sengkang','Bedok','Punggol','Ang Mo Kio','Yishun',
-                           'Bukit Batok','Queenstown','Toa Payoh','Hougang')[UNIFORM(0, 11, RANDOM(206))]::STRING) AS home_planning_area,
-       ARRAY_CONSTRUCT('Merlion Hall','Orchid Residence','Rain Tree Hall','Bukit Hall','Off-campus','Off-campus')[UNIFORM(0, 5, RANDOM(207))]::STRING AS residence,
-       p.faculty_id + 6 * UNIFORM(0, 12, RANDOM(208)) AS advisor_id,
-       ROUND(LEAST(5.0, GREATEST(1.8, NORMAL(3.7, 0.5, RANDOM(209)))), 2) AS cumulative_gpa,
-       UNIFORM(1, 100, RANDOM(210)) AS r_retain,
-       UNIFORM(1, 100, RANDOM(211)) AS r_leave_after_sem1,
+                           'Bukit Batok','Queenstown','Toa Payoh','Hougang')[UNIFORM(0, 11, HASH(a.application_id, 206))]::STRING) AS home_planning_area,
+       ARRAY_CONSTRUCT('Merlion Hall','Orchid Residence','Rain Tree Hall','Bukit Hall','Off-campus','Off-campus')[UNIFORM(0, 5, HASH(a.application_id, 207))]::STRING AS residence,
+       p.faculty_id + 6 * UNIFORM(0, 12, HASH(a.application_id, 208)) AS advisor_id,
+       ROUND(LEAST(5.0, GREATEST(1.8, NORMAL(3.7, 0.5, HASH(a.application_id, 209)))), 2) AS cumulative_gpa,
+       UNIFORM(1, 100, HASH(a.application_id, 210)) AS r_retain,
+       UNIFORM(1, 100, HASH(a.application_id, 211)) AS r_leave_after_sem1,
        TRUE AS is_first_year_retained
 FROM APPLICATIONS a
 JOIN PROGRAMMES p ON p.programme_id = a.programme_id
@@ -118,7 +121,7 @@ WITH yrs AS (
   CROSS JOIN (SELECT SEQ4() AS k FROM TABLE(GENERATOR(ROWCOUNT => 4))) y
   WHERE s.intake_year + y.k <= 2026
 ), rolls AS (
-  SELECT yrs.*, UNIFORM(1, 100, RANDOM(401)) AS r_burs, UNIFORM(1, 100, RANDOM(402)) AS r_schol, UNIFORM(1, 100, RANDOM(403)) AS r_loan,
+  SELECT yrs.*, UNIFORM(1, 100, HASH(student_id, ay_start_year, 401)) AS r_burs, UNIFORM(1, 100, HASH(student_id, ay_start_year, 402)) AS r_schol, UNIFORM(1, 100, HASH(student_id, ay_start_year, 403)) AS r_loan,
          f.gross_annual_fee, f.tuition_grant_amount
   FROM yrs JOIN FEE_TIERS f ON f.citizenship_status = yrs.citizenship_status
 ), awards AS (
@@ -178,7 +181,7 @@ CREATE OR REPLACE TABLE BILLING_ACCOUNTS AS
 SELECT student_id, ay_start_year, academic_year, gross_fee_sgd, tuition_grant_sgd, bursary_scholarship_sgd, loan_sgd,
        gross_fee_sgd - tuition_grant_sgd - bursary_scholarship_sgd AS net_fee_sgd,
        expected_family_contribution_sgd,
-       ROUND((gross_fee_sgd - tuition_grant_sgd - bursary_scholarship_sgd) * IFF(UNIFORM(1, 100, RANDOM(501)) > 85, 0.6, 1.0), 2) AS amount_paid_sgd
+       ROUND((gross_fee_sgd - tuition_grant_sgd - bursary_scholarship_sgd) * IFF(UNIFORM(1, 100, HASH(student_id, ay_start_year, 501)) > 85, 0.6, 1.0), 2) AS amount_paid_sgd
 FROM BILLING_ACCOUNTS;
 
 -- Enrolments: 5 courses per attended semester. Non-retained students attend Sem 1 only (30%) or Sem 1-2.
@@ -189,8 +192,8 @@ WITH slots AS (
 SELECT ROW_NUMBER() OVER (ORDER BY s.student_id, sem.semester_id, sl.slot) AS enrollment_id,
        s.student_id,
        sem.semester_id,
-       s.programme_id + 18 * UNIFORM(0, 21, RANDOM(601)) AS course_id,
-       ARRAY_CONSTRUCT('A+','A','A-','B+','B','B-','C+','C','D+','D','F')[LEAST(10, GREATEST(0, ROUND(NORMAL(3.5, 2, RANDOM(602)))))::INT]::STRING AS grade
+       s.programme_id + 18 * UNIFORM(0, 21, HASH(s.student_id, sem.semester_id, sl.slot, 601)) AS course_id,
+       ARRAY_CONSTRUCT('A+','A','A-','B+','B','B-','C+','C','D+','D','F')[LEAST(10, GREATEST(0, ROUND(NORMAL(3.5, 2, HASH(s.student_id, sem.semester_id, sl.slot, 602)))))::INT]::STRING AS grade
 FROM STUDENTS s
 JOIN slots sl
   ON sl.sem_offset < CASE WHEN s.is_first_year_retained THEN 8 WHEN s.r_leave_after_sem1 <= 30 THEN 1 ELSE 2 END
@@ -205,9 +208,9 @@ SELECT s.student_id,
             WHEN s.cumulative_gpa >= 3.5 THEN 'Honours (Merit)'
             WHEN s.cumulative_gpa >= 3.0 THEN 'Honours'
             ELSE 'Pass' END AS honours_classification,
-       UNIFORM(1, 100, RANDOM(701)) <= CASE s.faculty_id WHEN 2 THEN 93 WHEN 3 THEN 91 WHEN 1 THEN 90 ELSE 84 END AS is_employed_within_6_months,
+       UNIFORM(1, 100, HASH(s.student_id, 701)) <= CASE s.faculty_id WHEN 2 THEN 93 WHEN 3 THEN 91 WHEN 1 THEN 90 ELSE 84 END AS is_employed_within_6_months,
        ROUND(CASE s.faculty_id WHEN 2 THEN 5800 WHEN 1 THEN 4600 WHEN 3 THEN 4500 WHEN 5 THEN 4000 WHEN 6 THEN 4100 ELSE 3900 END
-             + NORMAL(0, 500, RANDOM(702)), -1) AS gross_monthly_salary_sgd
+             + NORMAL(0, 500, HASH(s.student_id, 702)), -1) AS gross_monthly_salary_sgd
 FROM STUDENTS s
 WHERE s.intake_year = 2022 AND s.is_first_year_retained;
 

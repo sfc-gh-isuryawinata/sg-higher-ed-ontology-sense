@@ -3,73 +3,81 @@
 A 7-9 minute Snowsight demo for Singapore higher education. "Merlion University" is fictional
 and all data is synthetic. Fee and Tuition Grant amounts are illustrative only.
 
-## Setup (about 20 minutes, once)
+> Business Ontology and Cortex Sense are preview features and must be enabled on your account.
 
-You need: [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/index) (`snow`), a connection to an
-account with Business Ontology and Cortex Sense enabled, and a role that can create databases,
-warehouses and application packages (ACCOUNTADMIN works).
+## Deploy (one command, safe to re-run)
 
-### Step 1. Build the data, agent and app (5 min, terminal)
+You need: [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/index) (`snow`),
+`python3`, and a connection whose role can create databases, warehouses, application packages and
+ontology domains (ACCOUNTADMIN works).
 
 ```bash
 git clone https://github.com/sfc-gh-isuryawinata/sg-higher-ed-ontology-sense.git
 cd sg-higher-ed-ontology-sense
-for f in 01_setup 02_data 03_analytics 04_semantic_view 05_agent 06_native_app; do
-  snow sql -c <your_connection> -f $f.sql || break
-done
+bash deploy.sh <your_connection>               # about 3 minutes
+bash deploy.sh <your_connection> --with-sense  # optional: also the Cortex Sense workspace (demo beat 4)
+bash deploy.sh <your_connection> --status      # what's deployed
 ```
 
-Run it from the repo folder: `06_native_app.sql` uploads the app files using relative paths.
-Everything is created in `DEMO_SG_HIGHER_ED`, plus `DEMO_SG_HIGHER_ED_WH`, `MERLION_INSIGHTS_PKG`
-and `MERLION_INSIGHTS_APP`.
+| Step | Creates | Re-run behaviour |
+|---|---|---|
+| 1 | `DEMO_SG_HIGHER_ED` database (RAW, ANALYTICS, SENSE schemas), `DEMO_SG_HIGHER_ED_WH` | created only if missing |
+| 2 | Synthetic data and analytics views | skipped when loaded; `--reload-data` rebuilds the identical data |
+| 3 | Semantic view `ANALYTICS.SV_MERLION_UNIVERSITY` | replaced |
+| 4 | Business Ontology: `Merlion University` + 4 subdomains, 29 nodes, 31 relationships, 43 representations, from `ontology/*.json` | only missing items are written, then the graph is read back and checked |
+| 5 | Agents `MERLION_BASELINE_AGENT` (semantic view only) and `MERLION_STUDENT_SUCCESS_AGENT` (+ ontology search) | replaced |
+| 6 | Native App `MERLION_INSIGHTS_APP` (Streamlit dashboard) | upgraded in place |
+| 7 | `--with-sense` only: Cortex Sense workspace `SENSE.MERLION_UNIVERSITY`, managed by the Merlion University domain, plus `MERLION_SENSE_AGENT` | build queued only when the scope changes (uses warehouse credits; minutes to hours) |
 
-### Step 2. Generate the Business Ontology (10 min, Snowsight)
+Nothing is manual. The data is reproducible: every deploy gives the same rows, so the numbers in
+[RUNBOOK.md](RUNBOOK.md) always hold. Only Merlion University objects and domains are touched, so this
+can share an account with other ontology demos.
 
-1. Go to **AI & ML > Business Ontology > Generate Ontology** (not "Import from Semantic Views",
-   which skips the glossary). Use an unrestricted chat so it can write drafts directly.
-2. Attach `ontology/merlion_glossary.md` and paste:
-   > Generate a Business Ontology in a new Domain called "Merlion University" from the semantic
-   > view DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY and the attached glossary. Follow the
-   > glossary's domain layout (four subdomains, shared terms on the parent). Keep the Cortex Sense
-   > workspace in DEMO_SG_HIGHER_ED.SENSE.
-3. On the summary card, check it shows a **new** Domain (not an existing one from another demo),
-   then reply `generate`. The run uses warehouse credits and creates the linked Cortex Sense
-   workspace.
-4. If the chat asks follow-up questions, the glossary already answers them (definitions for every
-   term, Enrolled Student's link to `enrolled_students`, subdomain placement).
-5. When it finishes, review the drafts and **publish** them. Check that these are present:
-   Enrolled Student, Citizenship Status (SC/PR/IS), First-Year Retention Rate,
-   First-Year Persistence Rate, Yield Rate, Unmet Need, Tuition Grant.
+`--with-sense` also needs PyYAML (`pip install pyyaml`) and the `SNOWFLAKE.CORTEX_SENSE_BUILDER` database
+role. The link between the Sense workspace and the ontology domain is permanent for the life of the
+workspace; teardown removes both.
 
-### Step 3. Connect the agent to the ontology (2 min, Snowsight)
+## Check it works
 
-**AI & ML > Agents > MERLION_STUDENT_SUCCESS_AGENT > Edit > Tools**: add the Business Ontology
-(domain `Merlion University`) and the Cortex Sense workspace from Step 2. Save.
+```bash
+bash deploy.sh <your_connection> --status   # expect 5 domains, 29 nodes, 31 edges, 43 links, 0 drafts
+```
 
-### Step 4. Check it works (3 min)
+In **Cowork**, ask both "Merlion: Semantic View only" and "Merlion University Insights":
+*"For the AY2025/26 intake, how did unmet need relate to first-year retention in Computing, and how are
+Retention Rate, Unmet Need and Enrolled Student defined?"* Both should give about 60% with unmet need vs
+88% without. Only the second should quote the governed definitions. Then open **Data Products > Apps >
+MERLION_INSIGHTS_APP**.
 
-- [ ] **Cowork**: pick "Merlion University Insights" and ask *"For the AY2025/26 intake, how did unmet
-      need relate to first-year retention in Computing, and how is Retention Rate defined?"*
-      Expect about 66% with unmet need vs 90% without, and the glossary's definitions.
-- [ ] **App**: open **Data Products > Apps > MERLION_INSIGHTS_APP** and check both tabs load.
+Present with [RUNBOOK.md](RUNBOOK.md).
 
-Then follow [RUNBOOK.md](RUNBOOK.md) to present.
+## Tear down
+
+```bash
+bash deploy.sh <your_connection> --teardown
+```
+
+Removes, in order: the Cortex Sense workspace, the Merlion University ontology domains (links, edges,
+nodes, then domains), the Native App and package, the database and the warehouse. It asks for
+confirmation first. Other demos' ontology domains are left alone.
+
+## Changing the ontology
+
+The ontology is code in `ontology/*.json`, one file per domain. `deploy` only adds what's missing; it
+never edits existing nodes. To change a definition, either:
+- edit the JSON, then `python3 scripts/ontology.py destroy -c <conn>` and redeploy, or
+- edit in Snowsight, then `python3 scripts/export_ontology.py -c <conn>` to write it back to the repo.
 
 ## What's in the repo
 
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `01_setup.sql` to `06_native_app.sql` | Build scripts (Step 1) |
-| `ontology/merlion_glossary.md` | Governed definitions for the ontology (Step 2) |
+| `deploy.sh` | Deploy, status and teardown |
+| `sql/` | Setup, data, analytics views, semantic view, agents, Native App, teardown |
+| `ontology/*.json` | The Business Ontology as code |
+| `ontology/merlion_glossary.md` | Human-readable glossary the ontology was built from |
+| `cortex_sense/scope.yaml` | Cortex Sense workspace sources |
+| `scripts/` | `demo.py` (steps), `ontology.py` and `sense.py` (reconcilers), `export_ontology.py`, `sfexec.py` |
 | `app/` | Native App Streamlit dashboard |
 | `design.md` | Data model and planted insights |
 | `RUNBOOK.md` | Timed demo beats, expected answers, Q&A |
-| `99_teardown.sql` | Cleanup |
-
-## Teardown
-
-```bash
-snow sql -c <your_connection> -f 99_teardown.sql
-```
-
-Then delete the `Merlion University` domain and its Cortex Sense workspace in Snowsight.

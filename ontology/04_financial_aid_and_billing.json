@@ -1,0 +1,207 @@
+{
+  "domain": "Merlion University.Financial Aid and Billing",
+  "description": "Fees, Tuition Grant, aid awards and unmet need.",
+  "nodes": [
+    {
+      "name": "Aid Award",
+      "itemKind": "ENTITY",
+      "description": "A grant, scholarship or loan given to a student for one Academic Year. Types: Tuition Grant, Bursary, Scholarship, Tuition Fee Loan. Category is Grant, or Loan for the Tuition Fee Loan."
+    },
+    {
+      "name": "Bursary",
+      "itemKind": "ENTITY",
+      "description": "Need-based grant for SC and PR students in lower per capita income bands."
+    },
+    {
+      "name": "Expected Family Contribution",
+      "itemKind": "METRIC",
+      "description": "Amount a household is expected to pay per academic year, set by per capita income band."
+    },
+    {
+      "name": "Net Fee",
+      "itemKind": "METRIC",
+      "description": "Gross annual fee minus Tuition Grant, bursaries and scholarships. Loans do not reduce the Net Fee."
+    },
+    {
+      "name": "Per Capita Income Band",
+      "itemKind": "DIMENSION",
+      "description": "Gross monthly household income divided by the number of household members, grouped into four bands (Below $1,500; $1,500-$2,999; $3,000-$4,999; $5,000 and above). It decides bursary eligibility and Expected Family Contribution.",
+      "synonyms": [
+        "PCI",
+        "household income"
+      ]
+    },
+    {
+      "name": "Tuition Grant",
+      "itemKind": "ENTITY",
+      "description": "Government tuition subsidy (illustrative amounts) deducted from the gross annual fee. Amount depends on Citizenship Status.",
+      "synonyms": [
+        "TG",
+        "MOE Tuition Grant"
+      ]
+    },
+    {
+      "name": "Unmet Need",
+      "itemKind": "METRIC",
+      "description": "Greater of zero and (Net Fee minus Expected Family Contribution) for an academic year. Tuition Fee Loans are excluded: a loan defers cost but does not meet need.",
+      "synonyms": [
+        "aid gap",
+        "financial gap",
+        "financial need"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Bursary",
+      "target": "Aid Award",
+      "type": "IS_A"
+    },
+    {
+      "source": "Bursary",
+      "target": "Net Fee",
+      "type": "DERIVES"
+    },
+    {
+      "source": "Expected Family Contribution",
+      "target": "Unmet Need",
+      "type": "DERIVES"
+    },
+    {
+      "source": "Net Fee",
+      "target": "Unmet Need",
+      "type": "DERIVES"
+    },
+    {
+      "source": "Per Capita Income Band",
+      "target": "Merlion University.Enrolled Student",
+      "type": "CLASSIFIES"
+    },
+    {
+      "source": "Per Capita Income Band",
+      "target": "Expected Family Contribution",
+      "type": "DERIVES"
+    },
+    {
+      "source": "Tuition Grant",
+      "target": "Aid Award",
+      "type": "IS_A"
+    },
+    {
+      "source": "Tuition Grant",
+      "target": "Net Fee",
+      "type": "DERIVES"
+    },
+    {
+      "source": "Unmet Need",
+      "target": "Merlion University.Student Success.First-Year Retention Rate",
+      "type": "RELATED_TO"
+    }
+  ],
+  "representations": [
+    {
+      "node": "Aid Award",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "TABLE",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.AID_AWARDS",
+        "objectName": "AID_AWARDS"
+      }
+    },
+    {
+      "node": "Net Fee",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "FACT",
+        "entityQualifier": "AID",
+        "subObjectName": "NET_FEE_SGD"
+      }
+    },
+    {
+      "node": "Net Fee",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "AID",
+        "subObjectName": "AVERAGE_NET_FEE_SGD"
+      }
+    },
+    {
+      "node": "Per Capita Income Band",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "PER_CAPITA_INCOME_BAND"
+      }
+    },
+    {
+      "node": "Per Capita Income Band",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "COLUMN",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.STUDENTS",
+        "dimensionName": "PER_CAPITA_INCOME_BAND"
+      }
+    },
+    {
+      "node": "Tuition Grant",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "AID",
+        "subObjectName": "TOTAL_TUITION_GRANT_SGD"
+      }
+    },
+    {
+      "node": "Unmet Need",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "FACT",
+        "entityQualifier": "AID",
+        "subObjectName": "UNMET_NEED_SGD"
+      }
+    },
+    {
+      "node": "Unmet Need",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "AID",
+        "subObjectName": "TOTAL_UNMET_NEED_SGD"
+      }
+    },
+    {
+      "node": "Unmet Need",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "UNMET_NEED_SHARE"
+      }
+    },
+    {
+      "node": "Unmet Need",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "COLUMN",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.V_STUDENT_AID_BY_YEAR",
+        "dimensionName": "UNMET_NEED_SGD"
+      }
+    }
+  ]
+}

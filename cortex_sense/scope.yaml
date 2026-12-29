@@ -1,0 +1,27 @@
+business_domain: MERLION_UNIVERSITY
+managing_domain_id: ""   # resolved to the "Merlion University" ontology domain id by scripts/sense.py
+status: active
+warehouse: DEMO_SG_HIGHER_ED_WH
+sources:
+  - name: catalog_objects
+    type: snowflake_metadata
+    enabled: true
+    rules:
+      - type: pattern
+        pattern: DEMO_SG_HIGHER_ED.RAW.*
+        est_tables: 12
+        user_prompt: "Merlion University admissions, students, enrolments, aid, billing and graduate data"
+      - type: pattern
+        pattern: DEMO_SG_HIGHER_ED.ANALYTICS.V_*
+        est_tables: 4
+        user_prompt: "the governed analytics views behind the semantic view"
+  - name: semantic_views
+    type: snowflake_content
+    enabled: true
+    rules:
+      - type: pattern
+        pattern: DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY
+        user_prompt: "the Merlion University semantic view"
+  - name: query_history
+    type: snowflake_metadata
+    enabled: true

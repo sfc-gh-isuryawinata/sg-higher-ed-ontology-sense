@@ -1,5 +1,6 @@
 -- Package and install the dashboard as a Native App in the same account.
--- Run from the demo folder: snow sql -c <conn> -f 06_native_app.sql
+-- PUT paths are relative to the repo root; deploy.sh runs from there. Safe to re-run:
+-- the package and app are created once, then upgraded in place from the staged files.
 USE WAREHOUSE DEMO_SG_HIGHER_ED_WH;
 
 -- Pre-aggregated views the app reads (no row-level student data leaves the demo database)

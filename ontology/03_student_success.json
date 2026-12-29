@@ -1,0 +1,228 @@
+{
+  "domain": "Merlion University.Student Success",
+  "description": "Intake cohorts, first-year outcomes, courses, credit and advising.",
+  "nodes": [
+    {
+      "name": "Academic Advisor",
+      "itemKind": "ENTITY",
+      "description": "Faculty member assigned to guide a student. Each student has one advisor from their own faculty."
+    },
+    {
+      "name": "Academic Unit",
+      "itemKind": "TERM",
+      "description": "Unit of course credit. A standard course carries 4 AUs.",
+      "synonyms": [
+        "AU",
+        "credit",
+        "MC"
+      ]
+    },
+    {
+      "name": "Course",
+      "itemKind": "ENTITY",
+      "description": "A module of 4 Academic Units offered by one Programme. Enrolled Students take courses each semester.",
+      "synonyms": [
+        "module"
+      ]
+    },
+    {
+      "name": "First-Year Persistence Rate",
+      "itemKind": "METRIC",
+      "description": "Share of an intake cohort's Enrolled Students enrolled in Semester 2 of the intake academic year. Persistence is not retention: it is measured within the first year.",
+      "synonyms": [
+        "persistence"
+      ],
+      "formula": "AVG(IFF(first_year.is_persisted, 1, 0))",
+      "formulaSource": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY"
+    },
+    {
+      "name": "First-Year Retention Rate",
+      "itemKind": "METRIC",
+      "description": "Share of an intake cohort's Enrolled Students who are Enrolled Students again in Semester 1 of the following academic year.",
+      "synonyms": [
+        "retention",
+        "year-1 retention",
+        "retention rate"
+      ],
+      "formula": "AVG(IFF(first_year.is_retained, 1, 0))",
+      "formulaSource": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY"
+    },
+    {
+      "name": "GPA",
+      "itemKind": "METRIC",
+      "description": "Cumulative Grade Point Average on a 5.0 scale.",
+      "synonyms": [
+        "Cumulative Grade Point Average"
+      ]
+    },
+    {
+      "name": "Honours Classification",
+      "itemKind": "DIMENSION",
+      "description": "Degree class awarded at graduation from cumulative GPA: Honours (Highest Distinction) 4.50 and above; Honours (Distinction) 4.00 to 4.49; Honours (Merit) 3.50 to 3.99; Honours 3.00 to 3.49; Pass below 3.00.",
+      "synonyms": [
+        "honours",
+        "degree class"
+      ]
+    },
+    {
+      "name": "Intake Cohort",
+      "itemKind": "DIMENSION",
+      "description": "The academic year a student matriculated in, written AYyyyy/yy (e.g. AY2025/26). Academic years start in August with Semester 1; Semester 2 starts in January.",
+      "synonyms": [
+        "intake",
+        "cohort",
+        "matriculation year"
+      ]
+    },
+    {
+      "name": "Residence",
+      "itemKind": "DIMENSION",
+      "description": "Where a student lives during term, either a named residential hall or Off-campus.",
+      "synonyms": [
+        "hall",
+        "hostel"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "First-Year Persistence Rate",
+      "target": "Merlion University.Enrolled Student",
+      "type": "MEASURES"
+    },
+    {
+      "source": "First-Year Retention Rate",
+      "target": "Merlion University.Enrolled Student",
+      "type": "MEASURES"
+    },
+    {
+      "source": "GPA",
+      "target": "Honours Classification",
+      "type": "DERIVES"
+    },
+    {
+      "source": "Honours Classification",
+      "target": "Merlion University.Graduate Outcomes.Graduate",
+      "type": "CLASSIFIES"
+    },
+    {
+      "source": "Intake Cohort",
+      "target": "First-Year Persistence Rate",
+      "type": "SCOPES"
+    },
+    {
+      "source": "Intake Cohort",
+      "target": "First-Year Retention Rate",
+      "type": "SCOPES"
+    },
+    {
+      "source": "Intake Cohort",
+      "target": "Merlion University.Admissions and Enrolment.Yield Rate",
+      "type": "SCOPES"
+    }
+  ],
+  "representations": [
+    {
+      "node": "Academic Advisor",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "TABLE",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.ADVISORS",
+        "objectName": "ADVISORS"
+      }
+    },
+    {
+      "node": "Course",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "TABLE",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.COURSES",
+        "objectName": "COURSES"
+      }
+    },
+    {
+      "node": "First-Year Persistence Rate",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "FIRST_YEAR_PERSISTENCE_RATE"
+      }
+    },
+    {
+      "node": "First-Year Retention Rate",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "METRIC",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "FIRST_YEAR_RETENTION_RATE"
+      }
+    },
+    {
+      "node": "First-Year Retention Rate",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "COLUMN",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.V_STUDENT_FIRST_YEAR",
+        "dimensionName": "IS_RETAINED"
+      }
+    },
+    {
+      "node": "Honours Classification",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "GRADS",
+        "subObjectName": "HONOURS_CLASSIFICATION"
+      }
+    },
+    {
+      "node": "Intake Cohort",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FUNNEL",
+        "subObjectName": "FUNNEL_INTAKE_COHORT"
+      }
+    },
+    {
+      "node": "Intake Cohort",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "INTAKE_COHORT"
+      }
+    },
+    {
+      "node": "Residence",
+      "role": "RELATED_SEMANTIC_VIEW",
+      "ref": {
+        "refType": "SEMANTIC_VIEW",
+        "fqn": "DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY",
+        "subObjectType": "DIMENSION",
+        "entityQualifier": "FIRST_YEAR",
+        "subObjectName": "RESIDENCE"
+      }
+    },
+    {
+      "node": "Residence",
+      "role": "DESCRIBES",
+      "ref": {
+        "refType": "COLUMN",
+        "fqn": "DEMO_SG_HIGHER_ED.RAW.STUDENTS",
+        "dimensionName": "RESIDENCE"
+      }
+    }
+  ]
+}

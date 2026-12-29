@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Create or update the demo's Cortex Sense context from cortex_sense/scope.yaml.
+
+    python3 scripts/sense.py apply   -c <connection>            # create / sync scope (no rebuild if unchanged)
+    python3 scripts/sense.py apply   -c <connection> --rebuild  # also force a reprocess (paid)
+    python3 scripts/sense.py status  -c <connection>
+    python3 scripts/sense.py destroy -c <connection>            # irreversible: deletes the context
+
+In a Snowsight Workspace notebook, call the functions with the active session instead:
+
+    import sense; sense.apply(); sense.status(); sense.destroy()
+
+Requires the SNOWFLAKE.CORTEX_SENSE_BUILDER database role. `apply` also needs PyYAML.
+Idempotent: the scope is written, and a build queued, only when the stored scope differs from the repo
+(sources, warehouse or managing domain). The managing domain ("Merlion University", the parent ontology
+domain) is resolved to its id on the target account. Once bound, the server keeps that binding for the
+life of the context.
+
+The interactive equivalent is the Cortex Code `cortex-sense` skill, which this file mirrors.
+"""
+import argparse
+import json
+import pathlib
+import secrets
+import sys
+from datetime import datetime, timezone
+
+from sfexec import Runner
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SCOPE_FILE = ROOT / "cortex_sense" / "scope.yaml"
+DATABASE, SCHEMA, NAME = "DEMO_SG_HIGHER_ED", "SENSE", "MERLION_UNIVERSITY"
+FQN = f"{DATABASE}.{SCHEMA}.{NAME}"
+MANAGING_DOMAIN = "Merlion University"
+DESCRIPTION = ("Merlion University (fictional Singapore university, synthetic data): admissions and yield, "
+               "enrolled students, first-year retention and persistence, Tuition Grant, net fee and unmet need, "
+               "and graduate employment outcomes. Definitions come from the Merlion University Business Ontology.")
+COMPARED = ("sources", "warehouse", "managing_domain_id")
+
+
+def _yaml():
+    try:
+        import yaml
+    except ImportError:
+        raise RuntimeError("syncing the Cortex Sense scope needs PyYAML (pip install pyyaml)") from None
+    return yaml
+
+
+def _not_found(err):
+    text = str(err).lower()
+    return "not found" in text or "not exist" in text
+
+
+def builder(db, action, **params):
+    payload = json.dumps({"action": action, "parameters": {
+        "name": NAME, "database_name": DATABASE, "schema_name": SCHEMA, **params}})
+    if "$$" in payload:
+        raise RuntimeError("payload contains $$")
+    value = db.json(f"SELECT SYSTEM$CORTEX_AGENT_CORTEX_CONTEXT_BUILDER($${payload}$$)")
+    if value.get("error"):
+        raise RuntimeError(f"{action}: {value['error']}")
+    return value.get("response_structured", {})
+
+
+def desired_scope(db):
+    scope = _yaml().safe_load(SCOPE_FILE.read_text())
+    summary = db.json("SELECT SYSTEM$GET_ONTOLOGY_SUMMARY()")
+    # Match on the full name: short names can repeat across ontology trees in one account.
+    ids = [d.get("domainId") for d in summary.get("domains", [])
+           if (d.get("fqn") or d.get("name")) == MANAGING_DOMAIN]
+    if not ids:
+        raise RuntimeError(f"ontology domain '{MANAGING_DOMAIN}' not found; apply the ontology first")
+    scope["managing_domain_id"] = str(ids[0])
+    return scope
+
+
+def stored_scope(db):
+    try:
+        content = builder(db, "get-stage-file", path="scope.yaml").get("content")
+    except RuntimeError as err:
+        if _not_found(err):
+            return None
+        raise
+    return _yaml().safe_load(content) if content else None
+
+
+def apply(connection=None, rebuild=False, session=None):
+    db = Runner(connection, session)
+    try:
+        builder(db, "create-context")
+        print(f"+ context {FQN}")
+    except RuntimeError as err:
+        if "alreadyexists" not in str(err).replace(" ", "").lower():
+            raise
+        print(f"= context {FQN}")
+
+    want, have = desired_scope(db), stored_scope(db)
+    changed = have is None or any(want.get(k) != have.get(k) for k in COMPARED)
+    if changed:
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        version = f"v-{now[:10].replace('-', '')}-{now[11:19].replace(':', '')}-{secrets.token_hex(3)}"
+        want.update(status="active", version_id=version, updated_at=now,
+                    created_at=(have or {}).get("created_at", now), description_synced_version=version)
+        content = _yaml().safe_dump(want, sort_keys=False)
+        builder(db, "put-stage-file", path=f"scope_{version}.yaml", content=content, overwrite=False)
+        builder(db, "put-stage-file", path="scope.yaml", content=content, overwrite=True)
+        print(f"+ scope {version}")
+    else:
+        print("= scope unchanged")
+
+    db.value(f"ALTER CORTEX SENSE {FQN} SET COMMENT = $${DESCRIPTION}$$")
+    if changed or rebuild:
+        queued = builder(db, "force-reprocess").get("force_reprocess_queued")
+        print("+ build queued (runs in the background; minutes to hours)" if queued else "! build not queued")
+
+
+def status(connection=None, session=None):
+    ctx = builder(Runner(connection, session), "get-context").get("cortex_context", {})
+    info = {k: ctx.get(k) for k in ("name", "database_name", "schema_name", "last_processed_at")}
+    print(json.dumps(info, indent=2))
+    return info
+
+
+def destroy(connection=None, session=None):
+    """Delete the context. Returns True if it is gone; raises if it may still exist."""
+    try:
+        deleted = builder(Runner(connection, session), "delete-context").get("deleted")
+    except RuntimeError as err:
+        if _not_found(err):
+            print("= context not present")
+            return True
+        if "cortex_sense_builder" in str(err).lower():
+            raise RuntimeError(f"can't delete {FQN}: this role lacks SNOWFLAKE.CORTEX_SENSE_BUILDER. "
+                               "If you never deployed --with-sense, skip this step.") from None
+        raise
+    if not deleted:
+        raise RuntimeError(f"delete-context did not delete {FQN}")
+    print(f"- context {FQN}")
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("action", choices=["apply", "status", "destroy"])
+    parser.add_argument("-c", "--connection", required=True)
+    parser.add_argument("--rebuild", action="store_true", help="force a reprocess even if the scope is unchanged")
+    args = parser.parse_args()
+    try:
+        if args.action == "apply":
+            apply(args.connection, args.rebuild)
+        elif args.action == "status":
+            status(args.connection)
+        else:
+            destroy(args.connection)
+    except RuntimeError as err:
+        sys.exit(f"error: {err}")
+
+
+if __name__ == "__main__":
+    main()

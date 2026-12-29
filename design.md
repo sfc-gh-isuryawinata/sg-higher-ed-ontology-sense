@@ -30,11 +30,11 @@ illustrative and are not MOE or institutional figures.
 ## Planted insights (one story)
 
 1. **Admissions yield:** Polytechnic Diploma applicants to Engineering accept and
-   matriculate far less often (yield ~35% vs ~60% elsewhere).
+   matriculate far less often (yield ~36% vs ~60% elsewhere).
 2. **Aid gap:** students whose first-year net fee exceeds expected family
    contribution (Unmet Need > 0) are concentrated in lower household income bands.
-3. **Retention:** first-year retention is ~93% overall, ~80% with Unmet Need, and
-   drops further for Computing, AY2025/26 intake with Unmet Need (~65%).
+3. **Retention:** first-year retention is ~94% without Unmet Need, ~79% with it, and
+   drops further for Computing, AY2025/26 intake with Unmet Need (~60%).
 
 ## Shared and localized terms
 
