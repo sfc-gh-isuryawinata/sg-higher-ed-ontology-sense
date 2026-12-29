@@ -8,7 +8,11 @@ import os
 import pathlib
 import re
 import subprocess
+import sys
 import tempfile
+import time
+
+CONNECT_RETRIES = 4
 
 
 def active_session():
@@ -40,8 +44,16 @@ class Runner:
         try:
             with os.fdopen(fd, "w") as f:
                 f.write(sql)
-            proc = subprocess.run(["snow", "sql", "-c", self.connection, "--format", "json", "-f", path],
-                                  capture_output=True, text=True)
+            # Each call logs in separately, and browser/OAuth logins occasionally time out. A failed
+            # connection never ran the statement, so retrying it is safe.
+            for attempt in range(1, CONNECT_RETRIES + 1):
+                proc = subprocess.run(["snow", "sql", "-c", self.connection, "--format", "json", "-f", path],
+                                      capture_output=True, text=True)
+                if proc.returncode == 0 or "could not connect to snowflake" not in (proc.stderr + proc.stdout).lower():
+                    break
+                if attempt < CONNECT_RETRIES:
+                    print(f"  (connection failed, retrying {attempt}/{CONNECT_RETRIES - 1})", file=sys.stderr)
+                    time.sleep(5 * attempt)
         finally:
             os.unlink(path)
         if proc.returncode != 0:
