@@ -10,9 +10,10 @@ Every step is idempotent, so `deploy` is safe to re-run after a failure or a cha
   2 synthetic data and analytics views  skipped when the data is already loaded (--reload-data rebuilds it)
   3 semantic view                       CREATE OR REPLACE
   4 Business Ontology                   scripts/ontology.py writes only what's missing, then reads it back
-  5 agents                              CREATE OR REPLACE
+  5 agents                              CREATE OR REPLACE, then attached to CoWork if not already
   6 Native App dashboard                package created once, app upgraded in place
-  7 Cortex Sense workspace + agent      only with --with-sense; build queued only when the scope changes
+  7 AI/BI dashboard                     uploaded to your Snowsight My Workspace (overwritten)
+  8 Cortex Sense workspace + agent      only with --with-sense; build queued only when the scope changes
 
 `teardown` removes everything in reverse order and only touches objects this repo creates.
 Standard library only (plus PyYAML for --with-sense); SQL runs through `snow sql -c <connection>`.
@@ -29,6 +30,72 @@ from sfexec import Runner
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SQL = ROOT / "sql"
 EXPECTED_STUDENTS = 7829  # 02_data.sql is reproducible, so this is the same on every deploy
+AGENTS = ["DEMO_SG_HIGHER_ED.ANALYTICS.MERLION_BASELINE_AGENT",
+          "DEMO_SG_HIGHER_ED.ANALYTICS.MERLION_STUDENT_SUCCESS_AGENT"]
+SENSE_AGENT = "DEMO_SG_HIGHER_ED.ANALYTICS.MERLION_SENSE_AGENT"
+DASHBOARD = ROOT / "dashboard" / "Merlion_Student_Success.dash"
+WORKSPACE_DIR = "snow://workspace/USER$.PUBLIC.DEFAULT$/versions/live/merlion-university/"
+
+
+def cowork_object(db):
+    """The account's CoWork (Snowflake Intelligence) object; CoWork lists only agents attached to it."""
+    # One call: each snow sql run is its own session, so RESULT_SCAN must follow SHOW in the same file.
+    try:
+        names = db.json('SHOW SNOWFLAKE INTELLIGENCES; '
+                        'SELECT TO_JSON(ARRAY_AGG("name")) FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))')
+    except RuntimeError as err:
+        print(f"WARNING: can't list CoWork objects ({err}); add the agents in CoWork admin")
+        return None
+    return names[0] if names else None
+
+
+def attached_agents(db, si):
+    sql = (f"SHOW AGENTS IN SNOWFLAKE INTELLIGENCE {si}; "
+           'SELECT TO_JSON(ARRAY_AGG("database_name" || \'.\' || "schema_name" || \'.\' || "name")) '
+           "FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))")
+    return set(db.json(sql) or [])
+
+
+def attach_agents(db, agents):
+    si = cowork_object(db)
+    if not si:
+        print("WARNING: no CoWork object in this account; agents are usable in Snowsight > AI & ML > Agents")
+        return
+    have = attached_agents(db, si)
+    for agent in agents:
+        if agent in have:
+            print(f"= CoWork {agent.split('.')[-1]}")
+            continue
+        db.value(f"ALTER SNOWFLAKE INTELLIGENCE {si} ADD AGENT {agent}")
+        print(f"+ CoWork {agent.split('.')[-1]}")
+
+
+def detach_agents(db):
+    si = cowork_object(db)
+    if not si:
+        return
+    try:
+        have = attached_agents(db, si)
+    except RuntimeError as err:
+        print(f"WARNING: {err}")
+        return
+    for agent in AGENTS + [SENSE_AGENT]:
+        if agent in have:
+            db.value(f"ALTER SNOWFLAKE INTELLIGENCE {si} DROP AGENT {agent}")
+            print(f"- CoWork {agent.split('.')[-1]}")
+
+
+def upload_dashboard(db):
+    db.value(f"PUT 'file://{DASHBOARD}' '{WORKSPACE_DIR}' AUTO_COMPRESS = FALSE OVERWRITE = TRUE")
+    print(f"+ My Workspace > merlion-university/{DASHBOARD.name}")
+
+
+def remove_dashboard(db):
+    try:
+        db.value(f"REMOVE '{WORKSPACE_DIR}{DASHBOARD.name}'")
+        print(f"- My Workspace > merlion-university/{DASHBOARD.name}")
+    except RuntimeError as err:
+        print(f"WARNING: couldn't remove the dashboard file ({err}); delete merlion-university/ in My Workspace")
 
 
 def _ignore_missing(db, statement):
@@ -64,19 +131,26 @@ def deploy(connection, with_sense=False, reload_data=False):
     db.file(SQL / "04_semantic_view.sql")
     print("==> 4 Business Ontology (Merlion University + 4 subdomains)")
     ontology.apply(ontology.Ontology(connection), ontology.load_specs())
-    print("==> 5 Agents (baseline and ontology-grounded)")
+    print("==> 5 Agents (baseline and ontology-grounded), attached to CoWork")
     db.file(SQL / "05_agents.sql")
+    attach_agents(db, AGENTS)
     print("==> 6 Native App dashboard")
     db.file(SQL / "06_native_app.sql")
+    print("==> 7 AI/BI dashboard")
+    upload_dashboard(db)
     if with_sense:
-        print("==> 7 Cortex Sense workspace MERLION_UNIVERSITY + Sense agent")
+        print("==> 8 Cortex Sense workspace MERLION_UNIVERSITY + Sense agent")
         sense.apply(connection)
         db.file(SQL / "07_sense_agent.sql")
+        attach_agents(db, [SENSE_AGENT])
     print("\nDone. Check it with: bash deploy.sh", connection, "--status")
 
 
 def teardown(connection):
     db = Runner(connection)
+    print("==> CoWork agents and AI/BI dashboard")
+    detach_agents(db)
+    remove_dashboard(db)
     print("==> Cortex Sense workspace")
     try:
         sense.destroy(connection)

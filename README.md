@@ -25,9 +25,10 @@ bash deploy.sh <your_connection> --status      # what's deployed
 | 2 | Synthetic data and analytics views | skipped when loaded; `--reload-data` rebuilds the identical data |
 | 3 | Semantic view `ANALYTICS.SV_MERLION_UNIVERSITY` | replaced |
 | 4 | Business Ontology: `Merlion University` + 4 subdomains, 29 nodes, 31 relationships, 43 representations, from `ontology/*.json` | only missing items are written, then the graph is read back and checked |
-| 5 | Agents `MERLION_BASELINE_AGENT` (semantic view only) and `MERLION_STUDENT_SUCCESS_AGENT` (+ ontology search) | replaced |
+| 5 | Agents `MERLION_BASELINE_AGENT` (semantic view only) and `MERLION_STUDENT_SUCCESS_AGENT` (+ ontology search), attached to CoWork | replaced; attached only if not already |
 | 6 | Native App `MERLION_INSIGHTS_APP` (Streamlit dashboard) | upgraded in place |
-| 7 | `--with-sense` only: Cortex Sense workspace `SENSE.MERLION_UNIVERSITY`, managed by the Merlion University domain, plus `MERLION_SENSE_AGENT` | build queued only when the scope changes (uses warehouse credits; minutes to hours) |
+| 7 | AI/BI dashboard `Merlion_Student_Success.dash` in your Snowsight **My Workspace** > `merlion-university/` | overwritten |
+| 8 | `--with-sense` only: Cortex Sense workspace `SENSE.MERLION_UNIVERSITY`, managed by the Merlion University domain, plus `MERLION_SENSE_AGENT` (attached to CoWork) | build queued only when the scope changes (uses warehouse credits; minutes to hours) |
 
 Nothing is manual. The data is reproducible: every deploy gives the same rows, so the numbers in
 [RUNBOOK.md](RUNBOOK.md) always hold. Only Merlion University objects and domains are touched, so this
@@ -43,11 +44,15 @@ workspace; teardown removes both.
 bash deploy.sh <your_connection> --status   # expect 5 domains, 29 nodes, 31 edges, 43 links, 0 drafts
 ```
 
-In **Cowork**, ask both "Merlion: Semantic View only" and "Merlion University Insights":
+Open the AI/BI dashboard: **Projects > Workspaces > My Workspace > `merlion-university/Merlion_Student_Success.dash`**.
+It has a Student Success tab and an Admissions and Aid tab, all read from the semantic view.
+
+In **CoWork**, ask both "Merlion: Semantic View only" and "Merlion University Insights":
 *"For the AY2025/26 intake, how did unmet need relate to first-year retention in Computing, and how are
 Retention Rate, Unmet Need and Enrolled Student defined?"* Both should give about 60% with unmet need vs
-88% without. Only the second should quote the governed definitions. Then open **Data Products > Apps >
-MERLION_INSIGHTS_APP**.
+88% without, matching the dashboard. Only the second should quote the governed definitions. The agents
+appear in CoWork because deploy attaches them to the account's CoWork object (CoWork admin > Agents).
+Optionally open **Data Products > Apps > MERLION_INSIGHTS_APP**.
 
 Present with [RUNBOOK.md](RUNBOOK.md).
 
@@ -57,9 +62,10 @@ Present with [RUNBOOK.md](RUNBOOK.md).
 bash deploy.sh <your_connection> --teardown
 ```
 
-Removes, in order: the Cortex Sense workspace, the Merlion University ontology domains (links, edges,
-nodes, then domains), the Native App and package, the database and the warehouse. It asks for
-confirmation first. Other demos' ontology domains are left alone.
+Removes, in order: the agents from CoWork, the dashboard file from My Workspace, the Cortex Sense
+workspace, the Merlion University ontology domains (links, edges, nodes, then domains), the Native App
+and package, the database and the warehouse. It asks for confirmation first. Other demos' ontology
+domains and CoWork agents are left alone.
 
 ## Changing the ontology
 
@@ -78,6 +84,7 @@ never edits existing nodes. To change a definition, either:
 | `ontology/merlion_glossary.md` | Human-readable glossary the ontology was built from |
 | `cortex_sense/scope.yaml` | Cortex Sense workspace sources |
 | `scripts/` | `demo.py` (steps), `ontology.py` and `sense.py` (reconcilers), `export_ontology.py`, `sfexec.py` |
+| `dashboard/` | AI/BI dashboard (`.dash`) uploaded to My Workspace |
 | `app/` | Native App Streamlit dashboard |
 | `design.md` | Data model and planted insights |
 | `RUNBOOK.md` | Timed demo beats, expected answers, Q&A |

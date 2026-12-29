@@ -1,3 +1,4 @@
+import altair as alt
 import streamlit as st
 from snowflake.snowpark.context import get_active_session
 
@@ -8,6 +9,19 @@ session = get_active_session()
 @st.cache_data
 def load(sql):
     return session.sql(sql).to_pandas()
+
+
+def grouped_bars(df, category, group, value, title):
+    """Side-by-side bars per category. Faceting works on the older Altair/Streamlit in Native Apps,
+    which don't support st.bar_chart(stack=False) or xOffset."""
+    chart = alt.Chart(df).mark_bar().encode(
+        x=alt.X(f"{group}:N", axis=None),
+        y=alt.Y(f"{value}:Q", title=title),
+        color=alt.Color(f"{group}:N", legend=alt.Legend(orient="bottom", title=None)),
+        column=alt.Column(f"{category}:N", title=None, header=alt.Header(labelAngle=0, labelAlign="center")),
+        tooltip=[category, group, value],
+    ).properties(width=110, height=260)
+    st.altair_chart(chart)
 
 
 st.title("Merlion University Insights")
@@ -35,12 +49,12 @@ with tab_success:
     by_fac = by_fac.groupby(["FACULTY_NAME", "GROUP"], as_index=False)[["ENROLLED_STUDENTS", "RETAINED_STUDENTS"]].sum()
     by_fac["RETENTION_PCT"] = (by_fac["RETAINED_STUDENTS"] / by_fac["ENROLLED_STUDENTS"] * 100).round(1)
     st.subheader("First-Year Retention Rate by faculty (%)")
-    st.bar_chart(by_fac.pivot(index="FACULTY_NAME", columns="GROUP", values="RETENTION_PCT"), stack=False)
+    grouped_bars(by_fac, "FACULTY_NAME", "GROUP", "RETENTION_PCT", "Retention %")
 
     by_cit = df.groupby("CITIZENSHIP_STATUS", as_index=False)[["ENROLLED_STUDENTS", "RETAINED_STUDENTS"]].sum()
     by_cit["RETENTION_PCT"] = (by_cit["RETAINED_STUDENTS"] / by_cit["ENROLLED_STUDENTS"] * 100).round(1)
     st.subheader("By citizenship status (SC / PR / IS)")
-    st.dataframe(by_cit, hide_index=True, use_container_width=True)
+    st.dataframe(by_cit.set_index("CITIZENSHIP_STATUS"), use_container_width=True)
     st.caption("First-Year Retention Rate: share of an intake cohort enrolled again in Semester 1 of the following AY. "
                "Unmet Need: net fee after Tuition Grant, bursaries and scholarships, minus expected family contribution; loans excluded.")
 
@@ -48,7 +62,7 @@ with tab_access:
     st.subheader("Yield Rate by admission route and faculty (%)")
     y = yield_df.copy()
     y["YIELD_PCT"] = (y["MATRICULATED"] / y["OFFERS"] * 100).round(1)
-    st.bar_chart(y.pivot(index="FACULTY_NAME", columns="ADMISSION_ROUTE", values="YIELD_PCT"), stack=False)
+    grouped_bars(y, "FACULTY_NAME", "ADMISSION_ROUTE", "YIELD_PCT", "Yield %")
     st.caption("Yield Rate: matriculated applications divided by offered applications.")
 
     st.subheader("Unmet Need share by per capita income band")
