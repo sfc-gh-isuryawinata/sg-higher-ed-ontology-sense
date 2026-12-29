@@ -1,395 +1,760 @@
 {
+  "version": 2,
   "title": "Merlion University Student Success",
   "tabs": [
     {
-      "id": "success",
-      "label": "Student Success",
-      "layout": [
+      "tab_id": "success",
+      "title": "Student Success",
+      "tiles": [
         {
-          "i": "header",
-          "x": 0,
-          "y": 0,
-          "w": 12,
-          "h": 1
+          "tile_id": "header",
+          "title": "About",
+          "type": "text",
+          "text": "## Merlion University: Student Success\nFictional university, synthetic data. Every tile reads the governed metrics in semantic view `DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY`; definitions come from the **Merlion University** Business Ontology. Ask follow-ups in CoWork with *Merlion University Insights*, e.g. *Why is first-year retention lower in Computing for AY2025/26?*"
         },
         {
-          "i": "enrolled-kpi",
-          "x": 0,
-          "y": 1,
-          "w": 3,
-          "h": 2
+          "tile_id": "enrolled-kpi",
+          "title": "Enrolled Students, AY2025/26 intake (vs AY2024/25)",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "VALUE",
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PREV",
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "labelField": "",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs AY2024/25",
+                  "displayFormat": "change_and_absolute"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-enrolled-kpi"
+          ]
         },
         {
-          "i": "retention-kpi",
-          "x": 3,
-          "y": 1,
-          "w": 3,
-          "h": 2
+          "tile_id": "retention-kpi",
+          "title": "First-Year Retention Rate %, AY2025/26 (pts vs AY2024/25)",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "VALUE",
+                  "format": "decimal",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PREV",
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "labelField": "",
+                  "suffix": " pts",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs AY2024/25",
+                  "displayFormat": "change",
+                  "changeType": "absolute"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-retention-kpi"
+          ]
         },
         {
-          "i": "need-retention-kpi",
-          "x": 6,
-          "y": 1,
-          "w": 3,
-          "h": 2
+          "tile_id": "need-retention-kpi",
+          "title": "Retention % with Unmet Need",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "VALUE",
+                  "format": "decimal",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "prevColumn": "",
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "labelField": "",
+                  "suffix": "%"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-need-retention-kpi"
+          ]
         },
         {
-          "i": "need-share-kpi",
-          "x": 9,
-          "y": 1,
-          "w": 3,
-          "h": 2
+          "tile_id": "need-share-kpi",
+          "title": "Students with Unmet Need %",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "VALUE",
+                  "format": "decimal",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": false,
+                  "prevColumn": "",
+                  "sparklineEnabled": false,
+                  "labelEnabled": false,
+                  "labelField": "",
+                  "suffix": "%"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-need-share-kpi"
+          ]
         },
         {
-          "i": "retention-by-faculty",
-          "x": 0,
-          "y": 3,
-          "w": 8,
-          "h": 5
+          "tile_id": "retention-by-faculty",
+          "title": "First-Year Retention Rate by faculty",
+          "type": "chart",
+          "spec": {
+            "mark": "bar",
+            "encoding": {
+              "x": {
+                "field": "FACULTY",
+                "type": "nominal",
+                "title": null,
+                "axis": {
+                  "labelAngle": 0
+                }
+              },
+              "xOffset": {
+                "field": "UNMET_NEED"
+              },
+              "y": {
+                "field": "RETENTION_PCT",
+                "type": "quantitative",
+                "title": "Retention %",
+                "scale": {
+                  "domain": [
+                    50,
+                    100
+                  ]
+                }
+              },
+              "color": {
+                "field": "UNMET_NEED",
+                "type": "nominal",
+                "title": null
+              },
+              "tooltip": [
+                {
+                  "field": "FACULTY"
+                },
+                {
+                  "field": "UNMET_NEED"
+                },
+                {
+                  "field": "RETENTION_PCT",
+                  "type": "quantitative"
+                },
+                {
+                  "field": "STUDENTS",
+                  "type": "quantitative"
+                }
+              ]
+            }
+          },
+          "datasources": [
+            "ds-retention-by-faculty"
+          ]
         },
         {
-          "i": "retention-trend",
-          "x": 8,
-          "y": 3,
-          "w": 4,
-          "h": 5
+          "tile_id": "retention-trend",
+          "title": "Retention by intake cohort",
+          "type": "chart",
+          "spec": {
+            "mark": "line",
+            "encoding": {
+              "x": {
+                "field": "COHORT",
+                "type": "ordinal",
+                "title": "Intake cohort"
+              },
+              "y": {
+                "field": "RETENTION_PCT",
+                "type": "quantitative",
+                "title": "Retention %",
+                "scale": {
+                  "domain": [
+                    50,
+                    100
+                  ]
+                }
+              },
+              "color": {
+                "field": "UNMET_NEED",
+                "type": "nominal",
+                "title": null
+              },
+              "tooltip": [
+                {
+                  "field": "COHORT"
+                },
+                {
+                  "field": "UNMET_NEED"
+                },
+                {
+                  "field": "RETENTION_PCT",
+                  "type": "quantitative"
+                }
+              ]
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "dataPoints": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-retention-trend"
+          ]
         },
         {
-          "i": "by-citizenship",
-          "x": 0,
-          "y": 8,
-          "w": 12,
-          "h": 3
+          "tile_id": "by-citizenship",
+          "title": "Retention by citizenship status (SC / PR / IS)",
+          "type": "table",
+          "spec": {
+            "columns": [
+              {
+                "field": "CITIZENSHIP",
+                "label": "CITIZENSHIP"
+              },
+              {
+                "field": "UNMET_NEED",
+                "label": "UNMET_NEED"
+              },
+              {
+                "field": "STUDENTS",
+                "label": "STUDENTS"
+              },
+              {
+                "field": "RETENTION_PCT",
+                "label": "RETENTION_PCT"
+              }
+            ]
+          },
+          "datasources": [
+            "ds-by-citizenship"
+          ]
         }
       ]
     },
     {
-      "id": "access",
-      "label": "Admissions and Aid",
-      "layout": [
+      "tab_id": "access",
+      "title": "Admissions and Aid",
+      "tiles": [
         {
-          "i": "yield-heatmap",
-          "x": 0,
-          "y": 0,
-          "w": 7,
-          "h": 5
+          "tile_id": "yield-heatmap",
+          "title": "Yield Rate % by admission route and faculty",
+          "datasources": [
+            "ds-yield-heatmap"
+          ],
+          "type": "chart",
+          "spec": {
+            "mark": "rect",
+            "encoding": {
+              "x": {
+                "field": "ROUTE",
+                "type": "nominal",
+                "title": null,
+                "axis": {
+                  "labelAngle": 0
+                }
+              },
+              "y": {
+                "field": "FACULTY",
+                "type": "nominal",
+                "title": null
+              },
+              "color": {
+                "field": "YIELD_PCT",
+                "type": "quantitative",
+                "title": "Yield %"
+              },
+              "tooltip": [
+                {
+                  "field": "FACULTY"
+                },
+                {
+                  "field": "ROUTE"
+                },
+                {
+                  "field": "YIELD_PCT",
+                  "type": "quantitative"
+                },
+                {
+                  "field": "OFFERS",
+                  "type": "quantitative"
+                }
+              ]
+            }
+          }
         },
         {
-          "i": "need-by-income",
-          "x": 7,
-          "y": 0,
-          "w": 5,
-          "h": 5
+          "tile_id": "need-by-income",
+          "title": "Students with Unmet Need % by per capita income band",
+          "datasources": [
+            "ds-need-by-income"
+          ],
+          "type": "chart",
+          "spec": {
+            "mark": "bar",
+            "encoding": {
+              "y": {
+                "field": "INCOME_BAND",
+                "type": "nominal",
+                "title": null,
+                "sort": [
+                  "Below $1,500",
+                  "$1,500 - $2,999",
+                  "$3,000 - $4,999",
+                  "$5,000 and above"
+                ]
+              },
+              "x": {
+                "field": "UNMET_NEED_PCT",
+                "type": "quantitative",
+                "title": "Students with Unmet Need %"
+              },
+              "tooltip": [
+                {
+                  "field": "INCOME_BAND"
+                },
+                {
+                  "field": "UNMET_NEED_PCT",
+                  "type": "quantitative"
+                }
+              ]
+            }
+          }
         },
         {
-          "i": "net-fee-by-status",
-          "x": 0,
-          "y": 5,
-          "w": 7,
-          "h": 4
+          "tile_id": "net-fee-by-status",
+          "title": "Average Net Fee (SGD) by citizenship status",
+          "datasources": [
+            "ds-net-fee-by-status"
+          ],
+          "type": "chart",
+          "spec": {
+            "mark": "bar",
+            "encoding": {
+              "x": {
+                "field": "CITIZENSHIP",
+                "type": "nominal",
+                "title": null,
+                "sort": [
+                  "SC",
+                  "PR",
+                  "IS"
+                ],
+                "axis": {
+                  "labelAngle": 0
+                }
+              },
+              "y": {
+                "field": "NET_FEE_SGD",
+                "type": "quantitative",
+                "title": "SGD",
+                "axis": {
+                  "format": ",.0f"
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "CITIZENSHIP"
+                },
+                {
+                  "field": "NET_FEE_SGD",
+                  "type": "quantitative",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          }
         },
         {
-          "i": "aid-note",
-          "x": 7,
-          "y": 5,
-          "w": 5,
-          "h": 4
+          "tile_id": "aid-note",
+          "title": "Governed definitions",
+          "type": "text",
+          "text": "**Yield Rate**: matriculated applications / offered applications.\n\n**Unmet Need**: greater of zero and (Net Fee minus Expected Family Contribution); Tuition Fee Loans don't reduce it.\n\n**Net Fee**: gross fee minus Tuition Grant, bursaries and scholarships. Fees are illustrative."
         }
       ]
     }
   ],
-  "widgets": {
-    "header": {
-      "id": "header",
-      "type": "markdown",
-      "title": "About",
-      "content": "## Merlion University: Student Success\nFictional university, synthetic data. Every tile reads the governed metrics in semantic view `DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY`; definitions come from the **Merlion University** Business Ontology. Ask follow-ups in CoWork with *Merlion University Insights*, e.g. *Why is first-year retention lower in Computing for AY2025/26?*"
-    },
-    "enrolled-kpi": {
-      "id": "enrolled-kpi",
-      "type": "scorecard",
-      "title": "Enrolled Students, AY2025/26 intake (vs AY2024/25)",
-      "source": {
-        "sql": "SELECT MAX(IFF(intake_cohort = 'AY2025/26', enrolled_students, NULL)) AS VALUE, DIV0(MAX(IFF(intake_cohort = 'AY2025/26', enrolled_students, NULL)), MAX(IFF(intake_cohort = 'AY2024/25', enrolled_students, NULL))) - 1 AS DIFF FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.intake_cohort METRICS first_year.enrolled_students))"
-      }
-    },
-    "retention-kpi": {
-      "id": "retention-kpi",
-      "type": "scorecard",
-      "title": "First-Year Retention Rate %, AY2025/26 (pts vs AY2024/25)",
-      "source": {
-        "sql": "SELECT ROUND(MAX(IFF(intake_cohort = 'AY2025/26', first_year_retention_rate, NULL)) * 100, 1) AS VALUE, ROUND((MAX(IFF(intake_cohort = 'AY2025/26', first_year_retention_rate, NULL)) - MAX(IFF(intake_cohort = 'AY2024/25', first_year_retention_rate, NULL))) * 100, 1) AS DIFF FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.intake_cohort METRICS first_year.first_year_retention_rate))"
-      }
-    },
-    "need-retention-kpi": {
-      "id": "need-retention-kpi",
-      "type": "scorecard",
-      "title": "Retention % with Unmet Need, AY2025/26",
-      "source": {
-        "sql": "SELECT ROUND(first_year_retention_rate * 100, 1) AS VALUE FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY METRICS first_year.first_year_retention_rate WHERE first_year.intake_cohort = 'AY2025/26' AND first_year.has_first_year_unmet_need))"
-      }
-    },
-    "need-share-kpi": {
-      "id": "need-share-kpi",
-      "type": "scorecard",
-      "title": "Students with Unmet Need %, AY2025/26",
-      "source": {
-        "sql": "SELECT ROUND(unmet_need_share * 100, 1) AS VALUE FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY METRICS first_year.unmet_need_share WHERE first_year.intake_cohort = 'AY2025/26'))"
-      }
-    },
-    "retention-by-faculty": {
-      "id": "retention-by-faculty",
-      "type": "chart",
-      "title": "First-Year Retention Rate by faculty, AY2025/26",
-      "source": {
-        "sql": "SELECT faculty_name AS FACULTY, IFF(has_first_year_unmet_need, 'With Unmet Need', 'No Unmet Need') AS UNMET_NEED, ROUND(first_year_retention_rate * 100, 1) AS RETENTION_PCT, enrolled_students AS STUDENTS FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.faculty_name, first_year.has_first_year_unmet_need METRICS first_year.first_year_retention_rate, first_year.enrolled_students WHERE first_year.intake_cohort = 'AY2025/26')) ORDER BY 1, 2"
+  "layout": {
+    "success": {
+      "meta": {
+        "default": true
       },
-      "vega": {
-        "mark": "bar",
-        "encoding": {
-          "x": {
-            "field": "FACULTY",
-            "type": "nominal",
-            "title": null,
-            "axis": {
-              "labelAngle": 0
-            }
-          },
-          "xOffset": {
-            "field": "UNMET_NEED"
-          },
-          "y": {
-            "field": "RETENTION_PCT",
-            "type": "quantitative",
-            "title": "Retention %",
-            "scale": {
-              "domain": [
-                50,
-                100
-              ]
-            }
-          },
-          "color": {
-            "field": "UNMET_NEED",
-            "type": "nominal",
-            "title": null
-          },
-          "tooltip": [
-            {
-              "field": "FACULTY"
-            },
-            {
-              "field": "UNMET_NEED"
-            },
-            {
-              "field": "RETENTION_PCT",
-              "type": "quantitative"
-            },
-            {
-              "field": "STUDENTS",
-              "type": "quantitative"
-            }
-          ]
-        }
-      }
-    },
-    "retention-trend": {
-      "id": "retention-trend",
-      "type": "chart",
-      "title": "Computing: retention by intake cohort",
-      "source": {
-        "sql": "SELECT intake_cohort AS COHORT, IFF(has_first_year_unmet_need, 'With Unmet Need', 'No Unmet Need') AS UNMET_NEED, ROUND(first_year_retention_rate * 100, 1) AS RETENTION_PCT FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.intake_cohort, first_year.has_first_year_unmet_need METRICS first_year.first_year_retention_rate WHERE first_year.faculty_name = 'Computing')) ORDER BY 1"
-      },
-      "vega": {
-        "mark": {
-          "type": "line",
-          "point": true
+      "positions": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 2
         },
-        "encoding": {
-          "x": {
-            "field": "COHORT",
-            "type": "ordinal",
-            "title": "Intake cohort"
-          },
-          "y": {
-            "field": "RETENTION_PCT",
-            "type": "quantitative",
-            "title": "Retention %",
-            "scale": {
-              "domain": [
-                50,
-                100
-              ]
-            }
-          },
-          "color": {
-            "field": "UNMET_NEED",
-            "type": "nominal",
-            "title": null
-          },
-          "tooltip": [
-            {
-              "field": "COHORT"
-            },
-            {
-              "field": "UNMET_NEED"
-            },
-            {
-              "field": "RETENTION_PCT",
-              "type": "quantitative"
-            }
-          ]
+        "enrolled-kpi": {
+          "x": 0,
+          "y": 2,
+          "w": 3,
+          "h": 2
+        },
+        "retention-kpi": {
+          "x": 3,
+          "y": 2,
+          "w": 3,
+          "h": 2
+        },
+        "need-retention-kpi": {
+          "x": 6,
+          "y": 2,
+          "w": 3,
+          "h": 2
+        },
+        "need-share-kpi": {
+          "x": 9,
+          "y": 2,
+          "w": 3,
+          "h": 2
+        },
+        "retention-by-faculty": {
+          "x": 0,
+          "y": 4,
+          "w": 8,
+          "h": 5
+        },
+        "retention-trend": {
+          "x": 8,
+          "y": 4,
+          "w": 4,
+          "h": 5
+        },
+        "by-citizenship": {
+          "x": 0,
+          "y": 9,
+          "w": 12,
+          "h": 3
         }
       }
     },
-    "by-citizenship": {
-      "id": "by-citizenship",
-      "type": "table",
-      "title": "Computing AY2025/26 by citizenship status (SC / PR / IS)",
-      "source": {
-        "sql": "SELECT citizenship_status AS CITIZENSHIP, IFF(has_first_year_unmet_need, 'With Unmet Need', 'No Unmet Need') AS UNMET_NEED, enrolled_students AS STUDENTS, ROUND(first_year_retention_rate * 100, 1) AS RETENTION_PCT FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.citizenship_status, first_year.has_first_year_unmet_need METRICS first_year.enrolled_students, first_year.first_year_retention_rate WHERE first_year.intake_cohort = 'AY2025/26' AND first_year.faculty_name = 'Computing')) ORDER BY 1, 2"
-      },
+    "access": {
+      "positions": {
+        "yield-heatmap": {
+          "x": 0,
+          "y": 0,
+          "w": 7,
+          "h": 5
+        },
+        "need-by-income": {
+          "x": 7,
+          "y": 0,
+          "w": 5,
+          "h": 5
+        },
+        "net-fee-by-status": {
+          "x": 0,
+          "y": 5,
+          "w": 7,
+          "h": 4
+        },
+        "aid-note": {
+          "x": 7,
+          "y": 5,
+          "w": 5,
+          "h": 4
+        }
+      }
+    }
+  },
+  "datasources": {
+    "ds-enrolled-kpi": {
+      "type": "sql",
       "columns": [
-        "CITIZENSHIP",
-        "UNMET_NEED",
-        "STUDENTS",
-        "RETENTION_PCT"
+        {
+          "name": "VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "DIFF",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PREV",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT MAX(IFF(intake_cohort = 'AY2025/26', enrolled_students, NULL)) AS VALUE, DIV0(MAX(IFF(intake_cohort = 'AY2025/26', enrolled_students, NULL)), MAX(IFF(intake_cohort = 'AY2024/25', enrolled_students, NULL))) - 1 AS DIFF, MAX(IFF(intake_cohort = 'AY2024/25', enrolled_students, NULL)) AS PREV FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.intake_cohort METRICS first_year.enrolled_students))"
+    },
+    "ds-retention-kpi": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "DIFF",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PREV",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT ROUND(MAX(IFF(intake_cohort = 'AY2025/26', first_year_retention_rate, NULL)) * 100, 1) AS VALUE, ROUND((MAX(IFF(intake_cohort = 'AY2025/26', first_year_retention_rate, NULL)) - MAX(IFF(intake_cohort = 'AY2024/25', first_year_retention_rate, NULL))) * 100, 1) AS DIFF, ROUND(MAX(IFF(intake_cohort = 'AY2024/25', first_year_retention_rate, NULL)) * 100, 1) AS PREV FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.intake_cohort METRICS first_year.first_year_retention_rate))"
+    },
+    "ds-need-retention-kpi": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT ROUND(first_year_retention_rate * 100, 1) AS VALUE FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY METRICS first_year.first_year_retention_rate WHERE {{ filter('intake_cohort', 'first_year.intake_cohort') }} AND first_year.has_first_year_unmet_need))",
+      "filter_bindings": [
+        {
+          "filter_id": "intake_cohort"
+        }
       ]
     },
-    "yield-heatmap": {
-      "id": "yield-heatmap",
-      "type": "chart",
-      "title": "Yield Rate % by admission route and faculty",
-      "source": {
-        "sql": "SELECT funnel_faculty_name AS FACULTY, funnel_admission_route AS ROUTE, ROUND(yield_rate * 100, 1) AS YIELD_PCT, offers AS OFFERS FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS funnel.funnel_faculty_name, funnel.funnel_admission_route METRICS funnel.yield_rate, funnel.offers))"
-      },
-      "vega": {
-        "mark": "rect",
-        "encoding": {
-          "x": {
-            "field": "ROUTE",
-            "type": "nominal",
-            "title": null,
-            "axis": {
-              "labelAngle": 0
-            }
-          },
-          "y": {
-            "field": "FACULTY",
-            "type": "nominal",
-            "title": null
-          },
-          "color": {
-            "field": "YIELD_PCT",
-            "type": "quantitative",
-            "title": "Yield %"
-          },
-          "tooltip": [
-            {
-              "field": "FACULTY"
-            },
-            {
-              "field": "ROUTE"
-            },
-            {
-              "field": "YIELD_PCT",
-              "type": "quantitative"
-            },
-            {
-              "field": "OFFERS",
-              "type": "quantitative"
-            }
-          ]
+    "ds-need-share-kpi": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "VALUE",
+          "type": "NUMBER"
         }
-      }
-    },
-    "need-by-income": {
-      "id": "need-by-income",
-      "type": "chart",
-      "title": "Students with Unmet Need % by per capita income band",
-      "source": {
-        "sql": "SELECT per_capita_income_band AS INCOME_BAND, ROUND(unmet_need_share * 100, 1) AS UNMET_NEED_PCT FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.per_capita_income_band METRICS first_year.unmet_need_share))"
-      },
-      "vega": {
-        "mark": "bar",
-        "encoding": {
-          "y": {
-            "field": "INCOME_BAND",
-            "type": "nominal",
-            "title": null,
-            "sort": [
-              "Below $1,500",
-              "$1,500 - $2,999",
-              "$3,000 - $4,999",
-              "$5,000 and above"
-            ]
-          },
-          "x": {
-            "field": "UNMET_NEED_PCT",
-            "type": "quantitative",
-            "title": "Students with Unmet Need %"
-          },
-          "tooltip": [
-            {
-              "field": "INCOME_BAND"
-            },
-            {
-              "field": "UNMET_NEED_PCT",
-              "type": "quantitative"
-            }
-          ]
+      ],
+      "sql": "SELECT ROUND(unmet_need_share * 100, 1) AS VALUE FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY METRICS first_year.unmet_need_share WHERE {{ filter('intake_cohort', 'first_year.intake_cohort') }}))",
+      "filter_bindings": [
+        {
+          "filter_id": "intake_cohort"
         }
-      }
+      ]
     },
-    "net-fee-by-status": {
-      "id": "net-fee-by-status",
-      "type": "chart",
-      "title": "Average Net Fee (SGD) by citizenship status",
-      "source": {
-        "sql": "SELECT citizenship_status AS CITIZENSHIP, ROUND(average_net_fee_sgd, 0) AS NET_FEE_SGD FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.citizenship_status METRICS aid.average_net_fee_sgd)) ORDER BY 1"
-      },
-      "vega": {
-        "mark": "bar",
-        "encoding": {
-          "x": {
-            "field": "CITIZENSHIP",
-            "type": "nominal",
-            "title": null,
-            "sort": [
-              "SC",
-              "PR",
-              "IS"
-            ],
-            "axis": {
-              "labelAngle": 0
-            }
-          },
-          "y": {
-            "field": "NET_FEE_SGD",
-            "type": "quantitative",
-            "title": "SGD",
-            "axis": {
-              "format": ",.0f"
-            }
-          },
-          "tooltip": [
-            {
-              "field": "CITIZENSHIP"
-            },
-            {
-              "field": "NET_FEE_SGD",
-              "type": "quantitative",
-              "format": ",.0f"
-            }
-          ]
+    "ds-retention-by-faculty": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "FACULTY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "UNMET_NEED",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "RETENTION_PCT",
+          "type": "NUMBER"
+        },
+        {
+          "name": "STUDENTS",
+          "type": "NUMBER"
         }
-      }
+      ],
+      "sql": "SELECT faculty_name AS FACULTY, IFF(has_first_year_unmet_need, 'With Unmet Need', 'No Unmet Need') AS UNMET_NEED, ROUND(first_year_retention_rate * 100, 1) AS RETENTION_PCT, enrolled_students AS STUDENTS FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.faculty_name, first_year.has_first_year_unmet_need METRICS first_year.first_year_retention_rate, first_year.enrolled_students WHERE {{ filter('intake_cohort', 'first_year.intake_cohort') }})) ORDER BY 1, 2",
+      "filter_bindings": [
+        {
+          "filter_id": "intake_cohort"
+        }
+      ]
     },
-    "aid-note": {
-      "id": "aid-note",
-      "type": "markdown",
-      "title": "Governed definitions",
-      "content": "**Yield Rate**: matriculated applications / offered applications.\n\n**Unmet Need**: greater of zero and (Net Fee minus Expected Family Contribution); Tuition Fee Loans don't reduce it.\n\n**Net Fee**: gross fee minus Tuition Grant, bursaries and scholarships. Fees are illustrative."
+    "ds-retention-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "COHORT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "UNMET_NEED",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "RETENTION_PCT",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT intake_cohort AS COHORT, IFF(has_first_year_unmet_need, 'With Unmet Need', 'No Unmet Need') AS UNMET_NEED, ROUND(first_year_retention_rate * 100, 1) AS RETENTION_PCT FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.intake_cohort, first_year.has_first_year_unmet_need METRICS first_year.first_year_retention_rate WHERE {{ filter('faculty_name', 'first_year.faculty_name') }})) ORDER BY 1",
+      "filter_bindings": [
+        {
+          "filter_id": "faculty_name"
+        }
+      ]
+    },
+    "ds-by-citizenship": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CITIZENSHIP",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "UNMET_NEED",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "STUDENTS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "RETENTION_PCT",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT citizenship_status AS CITIZENSHIP, IFF(has_first_year_unmet_need, 'With Unmet Need', 'No Unmet Need') AS UNMET_NEED, enrolled_students AS STUDENTS, ROUND(first_year_retention_rate * 100, 1) AS RETENTION_PCT FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.citizenship_status, first_year.has_first_year_unmet_need METRICS first_year.enrolled_students, first_year.first_year_retention_rate WHERE {{ filter('intake_cohort', 'first_year.intake_cohort') }} AND {{ filter('faculty_name', 'first_year.faculty_name') }})) ORDER BY 1, 2",
+      "filter_bindings": [
+        {
+          "filter_id": "intake_cohort"
+        },
+        {
+          "filter_id": "faculty_name"
+        }
+      ]
+    },
+    "ds-yield-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "FACULTY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ROUTE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "YIELD_PCT",
+          "type": "NUMBER"
+        },
+        {
+          "name": "OFFERS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT funnel_faculty_name AS FACULTY, funnel_admission_route AS ROUTE, ROUND(yield_rate * 100, 1) AS YIELD_PCT, offers AS OFFERS FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS funnel.funnel_faculty_name, funnel.funnel_admission_route METRICS funnel.yield_rate, funnel.offers))"
+    },
+    "ds-need-by-income": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "INCOME_BAND",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "UNMET_NEED_PCT",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT per_capita_income_band AS INCOME_BAND, ROUND(unmet_need_share * 100, 1) AS UNMET_NEED_PCT FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.per_capita_income_band METRICS first_year.unmet_need_share))"
+    },
+    "ds-net-fee-by-status": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CITIZENSHIP",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "NET_FEE_SGD",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT citizenship_status AS CITIZENSHIP, ROUND(average_net_fee_sgd, 0) AS NET_FEE_SGD FROM (SELECT * FROM SEMANTIC_VIEW(DEMO_SG_HIGHER_ED.ANALYTICS.SV_MERLION_UNIVERSITY DIMENSIONS first_year.citizenship_status METRICS aid.average_net_fee_sgd)) ORDER BY 1"
+    }
+  },
+  "spec_version": 2,
+  "spec_revision": 24,
+  "package_version": "2.24.2",
+  "filters": {
+    "intake_cohort": {
+      "label": "Intake cohort",
+      "mode": "single_select",
+      "valueType": "STRING",
+      "options": {
+        "source": "static",
+        "values": [
+          "AY2022/23",
+          "AY2023/24",
+          "AY2024/25",
+          "AY2025/26"
+        ]
+      },
+      "default_values": [
+        "AY2025/26"
+      ]
+    },
+    "faculty_name": {
+      "label": "Faculty",
+      "mode": "single_select",
+      "valueType": "STRING",
+      "options": {
+        "source": "static",
+        "values": [
+          "Arts and Social Sciences",
+          "Business",
+          "Computing",
+          "Design and Environment",
+          "Engineering",
+          "Science"
+        ]
+      },
+      "default_values": [
+        "Computing"
+      ]
     }
   }
 }
